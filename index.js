@@ -1,9 +1,12 @@
 require('dotenv').config();
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
+const { Buffer } = require('node:buffer');
 const express = require('express');
+const helmet = require('helmet');
 const { DatabaseSync } = require('node:sqlite');
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require('express-rate-limit');
 const { initializeApp, cert, getAuth, getFirestore, FieldValue, Timestamp } = require('./firebaseAdmin');
 
 const statsDbPath = process.env.STATS_DB_PATH || path.join(__dirname, 'data', 'stats.db');
@@ -29,9 +32,6 @@ const countStats = statsDb.prepare(`
   WHERE path = ? AND created_at >= ?
 `);
 
-const FIREBASE_API_KEY = process.env.FIREBASE_API_KEY;
-const ADMIN_EMAIL = process.env.ADMIN_EMAIL;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
 const serviceAccount = process.env.FIREBASE_CREDENTIALS
   ? JSON.parse(process.env.FIREBASE_CREDENTIALS)
   : require('./serviceAccount.json');
@@ -43,7 +43,9 @@ const db = getFirestore();
 const auth = getAuth();
 
 const app = express();
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(helmet());
+app.use(express.json({ limit: '32kb' }));
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
@@ -56,7 +58,6 @@ app.use(
 app.use((req, res, next) => {
   const start = Date.now();
   const timestamp = new Date().toISOString();
-  const body = req.body && Object.keys(req.body).length ? JSON.stringify(req.body) : null;
 
   res.on('finish', () => {
     const ms = Date.now() - start;
@@ -64,9 +65,7 @@ app.use((req, res, next) => {
     const color = status < 400 ? '\x1b[32m' : '\x1b[31m';
     const reset = '\x1b[0m';
     const label = status < 400 ? 'SUCCESS' : 'FAILED';
-    console.log(
-      `[${timestamp}] ${req.method} ${req.path}${body ? ` — body: ${body}` : ''} → ${color}${status} ${label}${reset} (${ms}ms)`,
-    );
+    console.log(`[${timestamp}] ${req.method} ${req.path} → ${color}${status} ${label}${reset} (${ms}ms)`);
 
     if (req.path === '/create-student') {
       try {
@@ -80,67 +79,14 @@ app.use((req, res, next) => {
   next();
 });
 
-// If client (such as n8n) sends "axios: true", suppress 4xx/5xx HTTP status codes
-// and respond with HTTP 200 so n8n's Axios library does not throw an AxiosError string.
-app.use((req, res, next) => {
-  const wantsStatus200 =
-    req.headers['axios'] === 'true' || req.headers['x-axios'] === 'true' || req.query.suppressStatus === 'true';
-
-  if (wantsStatus200) {
-    const origStatus = res.status.bind(res);
-    res.status = (code) => {
-      res.locals.actualStatusCode = code;
-      return res;
-    };
-
-    const origJson = res.json.bind(res);
-    res.json = (data) => {
-      origStatus(200);
-      return origJson(data);
-    };
-
-    const origSend = res.send.bind(res);
-    res.send = (body) => {
-      origStatus(200);
-      return origSend(body);
-    };
-  }
-
-  next();
-});
-
-// POST /api/getToken — signs in using credentials from .env and returns a fresh ID token
-app.post('/api/getToken', async (req, res) => {
-  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
-    return res.status(500).json({ success: false, error: 'ADMIN_EMAIL or ADMIN_PASSWORD not set in .env' });
-  }
-
-  try {
-    const response = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${FIREBASE_API_KEY}`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: ADMIN_EMAIL, password: ADMIN_PASSWORD, returnSecureToken: true }),
-      },
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      const msg = data.error?.message || 'Sign-in failed.';
-      return res.status(401).json({ success: false, error: msg });
-    }
-
-    return res.status(200).json({
-      success: true,
-      idToken: data.idToken,
-      expiresIn: data.expiresIn, // seconds until token expires (3600 = 1 hour)
-    });
-  } catch (err) {
-    return res.status(500).json({ success: false, error: `Failed to get token: ${err.message}` });
-  }
-});
+// Removed: the public admin-token endpoint is intentionally no longer supported.
+app.post('/api/getToken', (_req, res) =>
+  res.status(410).json({
+    success: false,
+    code: 'ENDPOINT_REMOVED',
+    error: 'This endpoint has been removed. Use the configured n8n service credential.',
+  }),
+);
 
 // Linear-time email check (no backtracking-prone regex) — avoids ReDoS on attacker-controlled input.
 function isValidEmail(email) {
@@ -223,30 +169,45 @@ function getDayBoundsInTimezone(dateStr, timeZone = 'Asia/Kolkata') {
   return { start, end };
 }
 
-// GET /expiring-students
-app.get('/expiring-students', async (req, res) => {
-  const authHeader = req.headers.authorization;
-  if (process.env.REQUIRE_AUTH === 'true' && !authHeader) {
-    return res.status(401).json({
+function safeTokenEquals(provided, expected) {
+  if (!provided || !expected) return false;
+  const providedBuffer = Buffer.from(provided);
+  const expectedBuffer = Buffer.from(expected);
+  return providedBuffer.length === expectedBuffer.length && crypto.timingSafeEqual(providedBuffer, expectedBuffer);
+}
+
+function requireServiceToken(req, res, next) {
+  const expectedToken = process.env.API_SERVICE_TOKEN;
+  if (!expectedToken) {
+    return res.status(503).json({
       success: false,
-      code: 'UNAUTHORIZED',
-      error: 'Authorization header is required.',
+      code: 'AUTH_NOT_CONFIGURED',
+      error: 'API service authentication is not configured.',
     });
   }
 
-  if (authHeader) {
-    const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : authHeader;
-    try {
-      await auth.verifyIdToken(token);
-    } catch {
-      return res.status(401).json({
-        success: false,
-        code: 'UNAUTHORIZED',
-        error: 'Invalid or expired authorization token.',
-      });
-    }
+  const authorization = req.headers.authorization;
+  if (typeof authorization !== 'string' || !authorization.startsWith('Bearer ')) {
+    return res.status(401).json({
+      success: false,
+      code: 'UNAUTHORIZED',
+      error: 'A valid Bearer service token is required.',
+    });
   }
 
+  if (!safeTokenEquals(authorization.slice(7), expectedToken)) {
+    return res.status(401).json({
+      success: false,
+      code: 'UNAUTHORIZED',
+      error: 'Invalid service token.',
+    });
+  }
+
+  return next();
+}
+
+// GET /expiring-students
+app.get('/expiring-students', requireServiceToken, async (req, res) => {
   const timeZone = process.env.APP_TIMEZONE || process.env.TZ || 'Asia/Kolkata';
 
   let targetDate;
@@ -405,8 +366,9 @@ function makeStudentResponse(overrides = {}) {
 }
 
 // POST /create-student
-app.post('/create-student', async (req, res) => {
-  const { firstName, lastName, planmonths, role } = req.body;
+app.post('/create-student', requireServiceToken, async (req, res) => {
+  const { firstName, lastName, planmonths } = req.body;
+  const role = 'student';
   const email = typeof req.body.email === 'string' ? req.body.email.trim() : '';
 
   const toProper = (str) =>
@@ -418,18 +380,26 @@ app.post('/create-student', async (req, res) => {
       : '';
 
   const displayName = firstName && lastName ? `${toProper(firstName)} ${toProper(lastName)}` : null;
-  const password = typeof firstName === 'string' && firstName.trim() ? `${firstName.trim().toLowerCase()}@123` : null;
+  const password = crypto.randomBytes(18).toString('base64url');
 
   // Step 1 — Validate input
-  if (!firstName || !lastName || !email || !planmonths || !role) {
+  if (
+    typeof firstName !== 'string' ||
+    typeof lastName !== 'string' ||
+    typeof email !== 'string' ||
+    typeof planmonths !== 'string' ||
+    firstName.trim().length === 0 ||
+    lastName.trim().length === 0 ||
+    email.length === 0 ||
+    planmonths.trim().length === 0
+  ) {
     return res.status(400).json(
       makeStudentResponse({
         success: false,
-        error: 'All fields are required: firstName, lastName, email, planmonths, role.',
+        error: 'All fields are required: firstName, lastName, email, planmonths.',
         code: 'INVALID_INPUT',
         email: email || null,
         displayName,
-        password,
         role: role || null,
       }),
     );
@@ -442,27 +412,13 @@ app.post('/create-student', async (req, res) => {
         code: 'INVALID_INPUT',
         email,
         displayName,
-        password,
-        role,
-      }),
-    );
-  }
-  if (!['student', 'admin'].includes(role)) {
-    return res.status(400).json(
-      makeStudentResponse({
-        success: false,
-        error: 'role must be "student" or "admin".',
-        code: 'INVALID_INPUT',
-        email,
-        displayName,
-        password,
         role,
       }),
     );
   }
 
   const months = parseInt(planmonths, 10);
-  if (isNaN(months) || months <= 0) {
+  if (!/^\d+$/.test(planmonths.trim()) || isNaN(months) || months <= 0 || months > 120) {
     return res.status(400).json(
       makeStudentResponse({
         success: false,
@@ -470,7 +426,6 @@ app.post('/create-student', async (req, res) => {
         code: 'INVALID_INPUT',
         email,
         displayName,
-        password,
         role,
       }),
     );
@@ -490,11 +445,10 @@ app.post('/create-student', async (req, res) => {
       return res.status(400).json(
         makeStudentResponse({
           success: false,
-          error: `No active plan found with name "${planmonths}".`,
+          error: 'No active plan found for the requested subscription.',
           code: 'PLAN_NOT_FOUND',
           email,
           displayName,
-          password,
           role,
         }),
       );
@@ -503,15 +457,14 @@ app.post('/create-student', async (req, res) => {
     const planDoc = plansSnap.docs[0];
     planId = planDoc.id;
     ({ name: planName, price } = planDoc.data());
-  } catch (err) {
+  } catch {
     return res.status(500).json(
       makeStudentResponse({
         success: false,
-        error: `Failed to fetch plan: ${err.message}`,
+        error: 'Failed to fetch subscription plan.',
         code: 'FIRESTORE_FAILED',
         email,
         displayName,
-        password,
         role,
       }),
     );
@@ -530,15 +483,14 @@ app.post('/create-student', async (req, res) => {
     console.log(
       `[${new Date().toISOString()}] Courses for ${displayName} (${email}): ${coursesSnap.size} active, ${assignedCourseIds.length} matched "[AT]" and assigned`,
     );
-  } catch (err) {
+  } catch {
     return res.status(500).json(
       makeStudentResponse({
         success: false,
-        error: `Failed to fetch courses: ${err.message}`,
+        error: 'Failed to fetch active courses.',
         code: 'FIRESTORE_FAILED',
         email,
         displayName,
-        password,
         role,
         planName,
         planId,
@@ -629,15 +581,16 @@ app.post('/create-student', async (req, res) => {
         console.warn('Failed to delete orphaned auth user:', cleanupErr.message);
       }
     }
-    console.error(error);
+    if (process.env.NODE_ENV !== 'test') {
+      console.error('Student creation failed:', error.code || 'UNKNOWN_ERROR');
+    }
     return res.status(400).json(
       makeStudentResponse({
         success: false,
         code: error.code || 'AUTH_FAILED',
-        error: error.message || 'Unknown error',
+        error: 'Student creation failed.',
         email,
         displayName,
-        password,
         role,
         planName: planName || null,
         planId: planId || null,
@@ -645,6 +598,28 @@ app.post('/create-student', async (req, res) => {
       }),
     );
   }
+});
+
+app.use((error, _req, res, _next) => {
+  if (error?.type === 'entity.parse.failed') {
+    return res.status(400).json({
+      success: false,
+      code: 'INVALID_INPUT',
+      error: 'Malformed JSON request body.',
+    });
+  }
+  if (error?.type === 'entity.too.large') {
+    return res.status(413).json({
+      success: false,
+      code: 'PAYLOAD_TOO_LARGE',
+      error: 'Request body is too large.',
+    });
+  }
+  return res.status(500).json({
+    success: false,
+    code: 'INTERNAL_ERROR',
+    error: 'An unexpected error occurred.',
+  });
 });
 
 const PORT = process.env.PORT || 3001;

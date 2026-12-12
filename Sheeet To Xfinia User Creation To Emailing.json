@@ -50,8 +50,8 @@
         "headerParameters": {
           "parameters": [
             {
-              "name": "axios",
-              "value": "true"
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.API_SERVICE_TOKEN }}"
             }
           ]
         },
@@ -69,10 +69,6 @@
             {
               "name": "email",
               "value": "={{ $json.item.json['Email(This will be your username for the mobile app.)'] }}"
-            },
-            {
-              "name": "role",
-              "value": "student"
             },
             {
               "name": "planmonths",
@@ -392,7 +388,7 @@
     {
       "parameters": {
         "chatId": "-1003767953433",
-        "text": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n🔑 Password: ${$('HTTP Request').item.json.password}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
+        "text": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -446,7 +442,7 @@
           "cachedResultName": "xfini-user-creation",
           "cachedResultUrl": "https://discord.com/channels/1452636068535861300/1530831929400758427"
         },
-        "content": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n🔑 Password: ${$('HTTP Request').item.json.password}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
+        "content": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
         "options": {},
         "embeds": {
           "values": []

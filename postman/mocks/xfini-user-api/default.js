@@ -53,10 +53,10 @@ const server = http.createServer((req, res) => {
 
   // POST /api/getToken
   if (method === 'POST' && pathname === '/api/getToken') {
-    return sendJson(200, {
-      success: true,
-      idToken: 'mock-firebase-id-token-eyJhGciOi...123456789',
-      expiresIn: '3600',
+    return sendJson(410, {
+      success: false,
+      code: 'ENDPOINT_REMOVED',
+      error: 'This endpoint has been removed.',
     });
   }
 

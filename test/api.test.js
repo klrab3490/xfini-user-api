@@ -3,23 +3,31 @@ process.env.FIREBASE_CREDENTIALS = JSON.stringify({
   client_email: 'test@test-project.iam.gserviceaccount.com',
   private_key: '-----BEGIN PRIVATE KEY-----\ntest\n-----END PRIVATE KEY-----\n',
 });
-// Set (not delete) so dotenv.config() in index.js — which only fills in unset
-// keys — can't pull real admin credentials from a local .env file.
-process.env.ADMIN_EMAIL = '';
-process.env.ADMIN_PASSWORD = '';
+process.env.API_SERVICE_TOKEN = 'test-service-token';
 process.env.STATS_DB_PATH = ':memory:';
-process.env.FIREBASE_API_KEY = 'test-api-key';
 process.env.NODE_ENV = 'test';
 
 const { test, mock, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 
 function makeQuery(docs) {
-  const snap = { empty: docs.length === 0, docs };
+  const filters = [];
   const query = {
-    where: () => query,
+    where: (field, op, val) => {
+      filters.push({ field, op, val });
+      return query;
+    },
     limit: () => query,
-    get: async () => snap,
+    get: async () => {
+      const filtered = docs.filter((doc) => {
+        const data = doc.data();
+        return filters.every(({ field, op, val }) => {
+          if (op !== '==') return true;
+          return data[field] === val;
+        });
+      });
+      return { empty: filtered.length === 0, docs: filtered };
+    },
   };
   return query;
 }
@@ -208,7 +216,7 @@ test('GET /health returns ok', async () => {
 test('POST /create-student rejects missing fields', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({ firstName: 'Jane' }),
   });
   const body = await res.json();
@@ -219,7 +227,7 @@ test('POST /create-student rejects missing fields', async () => {
 test('POST /create-student rejects invalid email', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({
       firstName: 'Jane',
       lastName: 'Doe',
@@ -236,7 +244,7 @@ test('POST /create-student rejects invalid email', async () => {
 test('POST /create-student rejects emails without a domain dot', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({ firstName: 'Jane', lastName: 'Doe', email: 'jane@doe', planmonths: '6', role: 'student' }),
   });
   const body = await res.json();
@@ -247,7 +255,7 @@ test('POST /create-student rejects emails without a domain dot', async () => {
 test('POST /create-student rejects multiple @ signs', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({
       firstName: 'Jane',
       lastName: 'Doe',
@@ -261,10 +269,11 @@ test('POST /create-student rejects multiple @ signs', async () => {
   assert.equal(body.code, 'INVALID_INPUT');
 });
 
-test('POST /create-student rejects invalid role', async () => {
+test('POST /create-student ignores caller role and creates a student', async () => {
+  resetFirestoreState();
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({
       firstName: 'Jane',
       lastName: 'Doe',
@@ -273,13 +282,16 @@ test('POST /create-student rejects invalid role', async () => {
       role: 'superadmin',
     }),
   });
-  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.role, 'student');
 });
 
 test('POST /create-student returns PLAN_NOT_FOUND for unknown plan', async () => {
+  resetFirestoreState();
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({
       firstName: 'Jane',
       lastName: 'Doe',
@@ -299,7 +311,7 @@ test('POST /create-student creates a student end-to-end', async () => {
 
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
     body: JSON.stringify({
       firstName: 'jane',
       lastName: 'doe',
@@ -313,7 +325,8 @@ test('POST /create-student creates a student end-to-end', async () => {
   assert.equal(res.status, 200);
   assert.equal(body.success, true);
   assert.equal(body.displayName, 'Jane Doe');
-  assert.equal(body.password, 'jane@123');
+  assert.equal(typeof body.password, 'string');
+  assert.ok(body.password.length >= 24);
   assert.equal(body.planId, 'plan-6mo');
   assert.equal(body.assignedCourses, 1); // only active non-test courses with [AT] in title are included
 
@@ -321,29 +334,48 @@ test('POST /create-student creates a student end-to-end', async () => {
   assert.deepEqual(storedUser.assignedCourseIds, ['course-1']);
 });
 
-test('POST /api/getToken fails without admin credentials configured', async () => {
+test('POST /api/getToken returns endpoint removal status', async () => {
   const res = await fetch(`${baseUrl}/api/getToken`, { method: 'POST' });
   const body = await res.json();
 
-  assert.equal(res.status, 500);
+  assert.equal(res.status, 410);
   assert.equal(body.success, false);
 });
 
+test('POST /create-student requires a service token', async () => {
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      email: 'jane@doe.com',
+      planmonths: '6',
+    }),
+  });
+  const body = await res.json();
+
+  assert.equal(res.status, 401);
+  assert.equal(body.code, 'UNAUTHORIZED');
+});
+
 test('GET /stats reports created vs. failed /create-student attempts', async () => {
-  // Every prior /create-student test in this file recorded a stat: 6 failed, 1 created.
+  // Every prior /create-student test in this file recorded a stat.
   const res = await fetch(`${baseUrl}/stats`);
   const body = await res.json();
 
   assert.equal(res.status, 200);
   assert.equal(body.success, true);
-  assert.equal(body.today.created, 1);
+  assert.equal(body.today.created, 2);
   assert.equal(body.today.failed, 6);
   assert.deepEqual(body.last7Days, body.today);
 });
 
 test('GET /expiring-students returns empty list when no subscriptions expire tomorrow', async () => {
   resetFirestoreState();
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -376,7 +408,9 @@ test('GET /expiring-students returns students expiring tomorrow with full detail
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -420,7 +454,9 @@ test('GET /expiring-students does not return subscriptions expiring today', asyn
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -451,7 +487,9 @@ test('GET /expiring-students does not return subscriptions expiring after tomorr
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -491,7 +529,9 @@ test('GET /expiring-students excludes cancelled or inactive subscriptions', asyn
     status: 'expired',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -533,7 +573,9 @@ test('GET /expiring-students handles duplicate subscriptions for same student', 
     createdAt: firestoreFake.Timestamp.fromDate(new Date('2026-08-13T01:00:00.000Z')),
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -578,7 +620,9 @@ test('GET /expiring-students excludes student who has a future active subscripti
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -608,7 +652,9 @@ test('GET /expiring-students falls back to Auth user when Firestore user doc is 
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -638,7 +684,9 @@ test('GET /expiring-students supports ?date=YYYY-MM-DD parameter', async () => {
     status: 'active',
   });
 
-  const res = await fetch(`${baseUrl}/expiring-students?date=2026-11-20`);
+  const res = await fetch(`${baseUrl}/expiring-students?date=2026-11-20`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 200);
@@ -648,7 +696,9 @@ test('GET /expiring-students supports ?date=YYYY-MM-DD parameter', async () => {
 });
 
 test('GET /expiring-students rejects invalid ?date format with 400 INVALID_INPUT', async () => {
-  const res = await fetch(`${baseUrl}/expiring-students?date=not-a-valid-date`);
+  const res = await fetch(`${baseUrl}/expiring-students?date=not-a-valid-date`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 400);
@@ -660,7 +710,9 @@ test('GET /expiring-students returns 500 when Firestore query fails', async () =
   resetFirestoreState();
   firestoreState.throwError = true;
 
-  const res = await fetch(`${baseUrl}/expiring-students`);
+  const res = await fetch(`${baseUrl}/expiring-students`, {
+    headers: { Authorization: 'Bearer test-service-token' },
+  });
   const body = await res.json();
 
   assert.equal(res.status, 500);
@@ -681,39 +733,41 @@ test('GET /expiring-students validates authorization header if provided', async 
 
   // Valid token succeeds
   const resValid = await fetch(`${baseUrl}/expiring-students`, {
-    headers: { Authorization: 'Bearer valid-token' },
+    headers: { Authorization: 'Bearer test-service-token' },
   });
   const bodyValid = await resValid.json();
   assert.equal(resValid.status, 200);
   assert.equal(bodyValid.success, true);
 });
 
-test('POST /create-student with axios: true returns 200 OK with error body on failure', async () => {
+test('POST /create-student no longer suppresses status codes for axios', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Authorization: 'Bearer test-service-token',
       axios: 'true',
     },
     body: JSON.stringify({ firstName: 'Jane' }),
   });
   const body = await res.json();
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 400);
   assert.equal(body.success, false);
   assert.equal(body.code, 'INVALID_INPUT');
 });
 
-test('POST /create-student with x-axios: true returns 200 OK with error body on failure', async () => {
+test('POST /create-student no longer suppresses status codes for x-axios', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
+      Authorization: 'Bearer test-service-token',
       'x-axios': 'true',
     },
     body: JSON.stringify({ firstName: 'Jane' }),
   });
   const body = await res.json();
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 400);
   assert.equal(body.success, false);
   assert.equal(body.code, 'INVALID_INPUT');
 });

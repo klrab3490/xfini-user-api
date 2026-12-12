@@ -24,7 +24,7 @@ You can expect an initial response within **48 hours**. If the vulnerability is 
 
 The following areas handle credentials or privileged data and are most security-sensitive:
 
-- **`POST /api/getToken`** — signs in with admin Firebase credentials; the returned ID token grants admin-level access
+- **`API_SERVICE_TOKEN`** — shared credential authorizing trusted n8n service requests
 - **`POST /create-student`** — creates Firebase Auth users and writes Firestore records; requires a valid token
 - **`FIREBASE_CREDENTIALS` env var** — contains the full Firebase service account private key
 - **`serviceAccount.json`** — must never be committed or included in Docker images pushed to public registries

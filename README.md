@@ -42,9 +42,7 @@ Server starts on `http://localhost:3001` by default.
 
 | Variable               | Required    | Description                                               |
 | ---------------------- | ----------- | --------------------------------------------------------- |
-| `ADMIN_EMAIL`          | Yes         | Firebase admin account email                              |
-| `ADMIN_PASSWORD`       | Yes         | Firebase admin account password                           |
-| `FIREBASE_API_KEY`     | Yes         | Firebase Web API key, used by `/api/getToken`             |
+| `API_SERVICE_TOKEN`    | Yes         | Shared Bearer secret used by trusted n8n API calls        |
 | `PORT`                 | No          | Port to listen on (default: `3001`)                       |
 | `STATS_DB_PATH`        | No          | SQLite file backing `/stats` (default: `./data/stats.db`) |
 | `FIREBASE_CREDENTIALS` | Docker only | Full `serviceAccount.json` as a single-line JSON string   |
@@ -65,8 +63,7 @@ docker pull ghcr.io/xfini-academy/xfini-user-api:main
 
 ```bash
 docker run -p 3001:3001 \
-  -e ADMIN_EMAIL=you@example.com \
-  -e ADMIN_PASSWORD=yourpassword \
+  -e API_SERVICE_TOKEN='replace-with-a-long-random-secret' \
   -e FIREBASE_CREDENTIALS='{"type":"service_account",...}' \
   ghcr.io/xfini-academy/xfini-user-api:main
 ```
@@ -75,8 +72,7 @@ docker run -p 3001:3001 \
 >
 > ```bash
 > docker run -p 3001:3001 \
->   -e ADMIN_EMAIL=you@example.com \
->   -e ADMIN_PASSWORD=yourpassword \
+>   -e API_SERVICE_TOKEN='replace-with-a-long-random-secret' \
 >   -v $(pwd)/serviceAccount.json:/app/serviceAccount.json \
 >   ghcr.io/xfini-academy/xfini-user-api:main
 > ```
@@ -105,9 +101,11 @@ docker compose up --build
 | ---------------- | ------ | -------------------------------- |
 | `xfini-user-api` | `5677` | The REST API                     |
 | `n8n`            | `5678` | n8n workflow automation (HTTPS)  |
+| `n8n-runners`    | N/A    | External n8n task runners        |
 | `ngrok`          | `4040` | ngrok dashboard / tunnel for n8n |
 
 > Set `FIREBASE_CREDENTIALS` in `.env` for Docker — the service account is not mounted automatically in production builds.
+> Set `N8N_RUNNERS_AUTH_TOKEN` in `.env` to the same long, random secret for n8n and n8n-runners.
 >
 > `GET /stats` data (`data/stats.db`) is persisted in the `xfini_stats_data` named volume, so counts survive container restarts.
 
@@ -145,17 +143,15 @@ Returns `/create-student` created/failed counts for today and the last 7 days, b
 
 ### `POST /api/getToken`
 
-Signs in with admin credentials and returns a Firebase ID token for use with other Firebase services.
+Deprecated and removed. Returns `410 Gone`; use `API_SERVICE_TOKEN` Bearer authentication instead.
 
-_No body required._ Uses `ADMIN_EMAIL` and `ADMIN_PASSWORD` from the server environment.
-
-**Response `200`**
+**Response `410`**
 
 ```json
 {
-  "success": true,
-  "idToken": "eyJ...",
-  "expiresIn": "3600"
+  "success": false,
+  "code": "ENDPOINT_REMOVED",
+  "error": "This endpoint has been removed."
 }
 ```
 
@@ -172,7 +168,6 @@ Creates a new Firebase Auth user, resolves the subscription plan and active cour
   "firstName": "Jane",
   "lastName": "Doe",
   "email": "jane@example.com",
-  "role": "student",
   "planmonths": "16 DAYS PLAN"
 }
 ```
@@ -182,10 +177,9 @@ Creates a new Firebase Auth user, resolves the subscription plan and active cour
 | `firstName`  | string | Auto-capitalised                                                         |
 | `lastName`   | string | Auto-capitalised                                                         |
 | `email`      | string | Must be a valid email                                                    |
-| `role`       | string | `"student"` or `"admin"`                                                 |
 | `planmonths` | string | Matched against `name` field in `subscriptionPlans` Firestore collection |
 
-> Password is auto-generated as `{lowercaseFirstName}@123` (e.g. `jane@123`) and returned in the response.
+> A cryptographically random temporary password is generated server-side and returned only so the existing onboarding workflow can deliver it securely.
 
 #### Response
 
@@ -195,7 +189,7 @@ Creates a new Firebase Auth user, resolves the subscription plan and active cour
   "userId": "abc123",
   "email": "jane@example.com",
   "displayName": "Jane Doe",
-  "password": "jane@123",
+  "password": "<cryptographically-random-temporary-password>",
   "role": "student",
   "planName": "16 DAYS PLAN",
   "planId": "plan-doc-id",

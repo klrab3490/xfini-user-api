@@ -31,13 +31,13 @@ Run a single test file/case with the native runner, e.g. `node --experimental-te
 
 Three separate compose files, pick one depending on the target:
 
-| File                        | Use case                                                                                                                               |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `docker-compose.yml`        | Production/server deploy — pulls the prebuilt `xfini-user-api` image from GHCR, adds Watchtower for auto-updates, plus `n8n` + `ngrok` |
-| `docker-compose.server.yml` | Server deploy built from local source (`build: .`) instead of the GHCR image — same `n8n` + `ngrok`, no Watchtower                     |
-| `docker-compose.local.yml`  | Local dev — builds from source, runs `n8n` only, no `ngrok`/Watchtower                                                                 |
+| File                        | Use case                                                              |
+| --------------------------- | --------------------------------------------------------------------- |
+| `docker-compose.yml`        | GHCR image + Watchtower, with `n8n`, external runners, and `ngrok`    |
+| `docker-compose.server.yml` | Local build, with `n8n`, external runners, and `ngrok`; no Watchtower |
+| `docker-compose.local.yml`  | Local build with `n8n` and external runners; no `ngrok`/Watchtower    |
 
-All three define `xfini-user-api` on host port `5677` (mapped to container `3001`), `n8n` on `5678`, and persist `/stats` data via the `xfini_stats_data` named volume. Env vars are passed explicitly via `environment:` — no `env_file`.
+All three define `xfini-user-api` on host port `5677` (mapped to container `3001`), `n8n` on `5678`, and persist `/stats` data via the `xfini_stats_data` named volume. n8n and its external task runner use matching version `3.5.6`; set the shared `N8N_RUNNERS_AUTH_TOKEN` in `.env`. Env vars are passed explicitly via `environment:` — no `env_file`.
 
 ```bash
 docker compose up --build                              # docker-compose.yml
@@ -46,17 +46,16 @@ docker compose -f docker-compose.local.yml up --build   # local dev
 
 Required `.env` vars for compose:
 
-| Variable               | Purpose                                                                                                             |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `ADMIN_EMAIL`          | Firebase admin account email                                                                                        |
-| `ADMIN_PASSWORD`       | Firebase admin account password                                                                                     |
-| `PORT`                 | API port (default: 3001)                                                                                            |
-| `FIREBASE_CREDENTIALS` | Full `serviceAccount.json` contents as a single-line JSON string                                                    |
-| `FIREBASE_API_KEY`     | Firebase Web API key, required by `/api/getToken`                                                                   |
-| `STATS_DB_PATH`        | SQLite file backing `/stats` (default: `./data/stats.db`); persisted via a named volume in Docker                   |
-| `NGROK_AUTHTOKEN`      | ngrok auth token (not needed for `docker-compose.local.yml`)                                                        |
-| `NGROK_DOMAIN`         | Static ngrok domain, e.g. `foo.ngrok-free.app` (not needed for `docker-compose.local.yml`)                          |
-| `DOCKER_IMAGE`         | Overrides the GHCR image pulled by `docker-compose.yml` (defaults to `ghcr.io/xfini-academy/xfini-user-api:latest`) |
+| Variable                 | Purpose                                                                                                             |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `API_SERVICE_TOKEN`      | Strong shared Bearer secret for trusted n8n API calls                                                               |
+| `PORT`                   | API port (default: 3001)                                                                                            |
+| `FIREBASE_CREDENTIALS`   | Full `serviceAccount.json` contents as a single-line JSON string                                                    |
+| `STATS_DB_PATH`          | SQLite file backing `/stats` (default: `./data/stats.db`); persisted via a named volume in Docker                   |
+| `NGROK_AUTHTOKEN`        | ngrok auth token (not needed for `docker-compose.local.yml`)                                                        |
+| `NGROK_DOMAIN`           | Static ngrok domain, e.g. `foo.ngrok-free.app` (not needed for `docker-compose.local.yml`)                          |
+| `DOCKER_IMAGE`           | Overrides the GHCR image pulled by `docker-compose.yml` (defaults to `ghcr.io/xfini-academy/xfini-user-api:latest`) |
+| `N8N_RUNNERS_AUTH_TOKEN` | Shared secret used by n8n and the external task runner                                                              |
 
 The `xfini-user-api`/`user-api` service also mounts `./serviceAccount.json` as a fallback volume — only needed for compose runs without `FIREBASE_CREDENTIALS`.
 
@@ -78,7 +77,7 @@ The `xfini-user-api`/`user-api` service also mounts `./serviceAccount.json` as a
 | GET    | `/health`            | Health check                                                         |
 | GET    | `/stats`             | Today's and last-7-days' created/failed counts for `/create-student` |
 | GET    | `/expiring-students` | List students whose active subscriptions expire tomorrow             |
-| POST   | `/api/getToken`      | Sign in with admin credentials and return a Firebase ID token        |
+| POST   | `/api/getToken`      | Removed: returns `410 Gone`                                          |
 | POST   | `/create-student`    | Create a Firebase Auth user + Firestore profile + subscription       |
 
 ### `GET /stats`
@@ -174,7 +173,7 @@ curl -H "Authorization: Bearer <idToken>" http://localhost:3001/expiring-student
 
 ### `POST /api/getToken`
 
-Signs in using `ADMIN_EMAIL` / `ADMIN_PASSWORD` from env via the Firebase REST API (`identitytoolkit`). Returns a short-lived ID token. Requires `FIREBASE_API_KEY` in env.
+Removed. The endpoint returns `410 Gone`. Trusted n8n requests authenticate with `Authorization: Bearer <API_SERVICE_TOKEN>`.
 
 ### `POST /create-student` — required body fields
 
