@@ -46,12 +46,14 @@
       "parameters": {
         "method": "POST",
         "url": "http://xfini-user-api:3001/create-student",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.API_SERVICE_TOKEN }}"
+              "name": "axios",
+              "value": "true"
             }
           ]
         },
@@ -71,6 +73,10 @@
               "value": "={{ $json.item.json['Email(This will be your username for the mobile app.)'] }}"
             },
             {
+              "name": "role",
+              "value": "student"
+            },
+            {
               "name": "planmonths",
               "value": "={{ $json.planmonths }}"
             }
@@ -84,6 +90,12 @@
       "id": "db6a7163-bfbf-4515-b6db-643e806c908f",
       "name": "HTTP Request",
       "alwaysOutputData": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tMFEu5PxdPDqOLyU",
+          "name": "Bearer Auth account"
+        }
+      },
       "onError": "continueRegularOutput"
     },
     {
@@ -179,9 +191,8 @@
             "First Name": "={{ $('Google Sheets Trigger').item.json['First Name'] }}",
             "Timestamp": "={{ $('Google Sheets Trigger').item.json.Timestamp }}",
             "Last Name": "={{ $('Google Sheets Trigger').item.json['Last Name'] }}",
-            "Status": "Failed",
-            "Email(This will be your username for the mobile app.)": "={{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}",
-            "row_number": 0
+            "Status": "={{ $json.success === false ? 'Failed' : 'Success' }}",
+            "Email(This will be your username for the mobile app.)": "={{ $json.email }}"
           },
           "matchingColumns": ["Email(This will be your username for the mobile app.)"],
           "schema": [
@@ -236,8 +247,8 @@
               "removed": false
             },
             {
-              "id": "Your Join Date in Briffini Academy",
-              "displayName": "Your Join Date in Briffini Academy",
+              "id": "Your Join Date in Xfini Academy",
+              "displayName": "Your Join Date in Xfini Academy",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -388,7 +399,7 @@
     {
       "parameters": {
         "chatId": "-1003767953433",
-        "text": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
+        "text": "={{ $('HTTP Request').item.json.success ? \n    `✅ User Created Successfully\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    🔑 Password: ${$('HTTP Request').item.json.password}`\n\n    :\n\n    `❌ User Creation Failed\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    ⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n    ⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n    }}",
         "additionalFields": {}
       },
       "type": "n8n-nodes-base.telegram",
@@ -410,7 +421,7 @@
       },
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [-1120, 256],
+      "position": [-1120, 400],
       "id": "10eb1271-9bb7-41f0-ab72-0c55ec09ddd2",
       "name": "Loop Over Items"
     },
@@ -442,7 +453,7 @@
           "cachedResultName": "xfini-user-creation",
           "cachedResultUrl": "https://discord.com/channels/1452636068535861300/1530831929400758427"
         },
-        "content": "={{ $('HTTP Request').item.json.success ? \n`✅ User Created Successfully\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}`\n\n:\n\n`❌ User Creation Failed\n\n👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n}}",
+        "content": "={{ $('HTTP Request').item.json.success ? \n    `✅ User Created Successfully\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    🔑 Password: ${$('HTTP Request').item.json.password}`\n\n    :\n\n    `❌ User Creation Failed\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    ⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n    ⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n    }}",
         "options": {},
         "embeds": {
           "values": []
@@ -484,12 +495,10 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "First Name": "={{ $('Google Sheets Trigger').item.json['First Name'] }}",
-            "Timestamp": "={{ $('Google Sheets Trigger').item.json.Timestamp }}",
-            "Last Name": "={{ $('Google Sheets Trigger').item.json['Last Name'] }}",
-            "Status": "Done",
-            "Email(This will be your username for the mobile app.)": "={{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}",
-            "row_number": 0
+            "First Name": "={{ $('Google Sheets Trigger').item.json[\"First Name\"] }}",
+            "Last Name": "={{ $('Google Sheets Trigger').item.json[\"Last Name\"] }}",
+            "Status": "={{ $json.success === false ? 'Failed' : 'Done' }}",
+            "Email(This will be your username for the mobile app.)": "={{ $json.email }}"
           },
           "matchingColumns": ["Email(This will be your username for the mobile app.)"],
           "schema": [
@@ -501,7 +510,7 @@
               "display": true,
               "type": "string",
               "canBeUsedToMatch": true,
-              "removed": false
+              "removed": true
             },
             {
               "id": "First Name",
@@ -544,8 +553,8 @@
               "removed": false
             },
             {
-              "id": "Your Join Date in Briffini Academy",
-              "displayName": "Your Join Date in Briffini Academy",
+              "id": "Your Join Date in Xfini Academy",
+              "displayName": "Your Join Date in Xfini Academy",
               "required": false,
               "defaultMatch": false,
               "display": true,
@@ -672,7 +681,7 @@
               "type": "number",
               "canBeUsedToMatch": true,
               "readOnly": true,
-              "removed": false
+              "removed": true
             }
           ],
           "attemptToConvertTypes": false,
@@ -697,7 +706,7 @@
       "parameters": {
         "sendTo": "={{ $json['Email(This will be your username for the mobile app.)'] }}",
         "subject": "Account Created For Xfini Academy New Admission",
-        "message": "=<!DOCTYPE html> <html lang=\"en\"> <head>   <meta charset=\"UTF-8\" />   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>   <title>Xfini Academy Admission</title> </head>  <body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,sans-serif;\">  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f9;padding:30px 0;\"> <tr> <td align=\"center\">  <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;\">  <!-- Header --> <tr> <td align=\"center\" style=\"background:#0d6efd;padding:35px 20px;\">  <!-- Logo <img  src=\"https://collection.cloudinary.com/dlxafuiau/578df0d6cf93bf620cdee2e776239ccd\" alt=\"Xfini Academy Logo\" width=\"120\" style=\"display:block;margin-bottom:18px;\" />  -->  <h1 style=\"margin:0;color:#ffffff;font-size:30px;\"> Welcome to Xfini Academy 🎉 </h1>  <p style=\"margin:12px 0 0;color:#dbe8ff;font-size:16px;\"> Your admission has been successfully completed </p>  </td> </tr>  <!-- Body --> <tr> <td style=\"padding:40px 35px;color:#333333;\">  <p style=\"font-size:16px;margin-top:0;\"> Hello <strong>{{ $('HTTP Request').item.json.displayName }}</strong>, </p>  <p style=\"font-size:15px;line-height:1.8;\"> Welcome to <strong>Xfini Academy</strong>. Your student account has been created successfully. Please find your login credentials below. </p>  <!-- Login Details --> <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"margin-top:25px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;\">  <tr> <td width=\"35%\" style=\"font-weight:bold;\"> Username </td>  <td> {{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;\"> Password </td>  <td> {{ $('HTTP Request').item.json.password }} </td> </tr>  <tr> <td style=\"font-weight:bold;\"> Device </td>  <td> {{ $('Google Sheets Trigger').item.json['Which device are you using?'] }} </td> </tr>  </table>  <!-- Download Button --> <div style=\"margin-top:35px;text-align:center;\">  <p style=\"font-size:16px;margin-bottom:20px;\"> Download the Xfini Academy App </p>  <a href=\"{{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'https://drive.google.com/file/d/1l1_do3eqXviEfTijWFD_usiV9qOleOpc/view?usp=sharing' : 'https://apps.apple.com/us/app/xfini-academy/id6749449976' }}\" style=\"background-color:#0d6efd;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;display:inline-block;font-size:16px;font-weight:bold;\">  {{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'Download Android App' : 'Download iPhone App' }}  </a>  </div>  <!-- Instructions --> <div style=\"margin-top:40px;\">  <h3 style=\"margin-bottom:10px;color:#111827;\"> Login Instructions </h3>  <ul style=\"padding-left:20px;line-height:1.8;font-size:15px;color:#4b5563;\"> <li>Install the mobile application using the button above.</li> <li>Login using your username and password.</li> <li>Change your password after first login for security.</li> </ul>  </div>  <!-- Support --> <div style=\"margin-top:35px;\">  <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\"> If you face any issues while logging in, please contact the academy support team. </p>  <p style=\"margin-top:30px;font-size:15px;color:#111827;\"> Regards,<br> <strong>Xfini Academy Team</strong> </p>  </div>  </td> </tr>  <!-- Social Media Section --> <tr> <td align=\"center\" style=\"padding:30px 20px 10px 20px;background:#ffffff;\">  <p style=\"margin:0 0 15px;font-size:15px;color:#374151;font-weight:bold;\"> Follow Us On </p>  <!-- Instagram --> <a href=\"https://www.instagram.com/xfini_academy_\" target=\"_blank\" style=\"margin:0 10px;text-decoration:none;\">  <img  src=\"https://cdn-icons-png.flaticon.com/512/2111/2111463.png\" alt=\"Instagram\" width=\"38\" style=\"vertical-align:middle;border:0;\" />  </a>  <!-- Facebook --> <a href=\"https://www.facebook.com/share/1J63bGURqd/\" target=\"_blank\" style=\"margin:0 10px;text-decoration:none;\">  <img  src=\"https://cdn-icons-png.flaticon.com/512/733/733547.png\" alt=\"Facebook\" width=\"38\" style=\"vertical-align:middle;border:0;\" />  </a>  </td> </tr>  <!-- Footer --> <tr> <td align=\"center\" style=\"background:#f3f4f6;padding:20px;font-size:13px;color:#6b7280;line-height:1.8;\">  © 2026 Xfini Academy. All Rights Reserved.<br> Empowering Students Through Smart Learning.  </td> </tr>  </table>  </td> </tr> </table>  </body> </html>",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Xfini Academy Admission</title>\n</head>\n\n<body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,Helvetica,sans-serif;\">\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"background-color:#f4f6f9;padding:30px 12px;\">\n<tr>\n<td align=\"center\">\n\n<table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;\">\n\n  <!-- HEADER -->\n  <tr>\n    <td align=\"center\" style=\"background:#0d6efd;padding:35px 20px;\">\n\n      <h1 style=\"margin:0;color:#ffffff;font-size:30px;line-height:1.4;\">\n        Welcome to Xfini Academy 🎉\n      </h1>\n\n      <p style=\"margin:12px 0 0;color:#dbe8ff;font-size:16px;line-height:1.6;\">\n        Your admission has been successfully completed\n      </p>\n\n    </td>\n  </tr>\n\n  <!-- BODY -->\n  <tr>\n    <td style=\"padding:35px 25px;color:#333333;\">\n\n      <p style=\"font-size:16px;margin-top:0;\">\n        Hello <strong>{{ $('HTTP Request').item.json.displayName }}</strong>,\n      </p>\n\n      <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n        Welcome to <strong>Xfini Academy</strong>! Your student account\n        has been created successfully. Please find your login credentials below.\n      </p>\n\n      <!-- LOGIN DETAILS -->\n      <h2 style=\"margin:28px 0 15px;color:#111827;font-size:20px;\">\n        Your Login Credentials\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" border=\"0\"\n        style=\"margin-top:15px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:8px;\">\n\n        <tr>\n          <td width=\"35%\" valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Username\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Password\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('HTTP Request').item.json.password }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Device\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Google Sheets Trigger').item.json['Which device are you using?'] }}\n          </td>\n        </tr>\n\n      </table>\n\n      <!-- DEVICE-SPECIFIC APP DOWNLOAD -->\n      <div style=\"margin-top:35px;padding:25px 18px;background:#f0f6ff;border:1px solid #dbeafe;border-radius:10px;text-align:center;\">\n\n        <h2 style=\"font-size:20px;color:#111827;margin:0 0 12px;\">\n          Download the Xfini Academy App\n        </h2>\n\n        <p style=\"font-size:14px;line-height:1.8;color:#4b5563;margin:0 0 22px;\">\n          Install the app on your device to get started with your learning experience.\n        </p>\n\n        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" align=\"center\">\n          <tr>\n            <td align=\"center\" bgcolor=\"#0d6efd\" style=\"border-radius:8px;\">\n\n              <a\n                href=\"{{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'https://play.google.com/store/apps/details?id=com.briffini.academy' : 'https://apps.apple.com/us/app/xfini-academy/id6749449976' }}\"\n                target=\"_blank\"\n                style=\"background-color:#0d6efd;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;display:inline-block;font-size:15px;font-weight:bold;\">\n\n                {{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'Download Android App' : 'Download iPhone App' }}\n\n              </a>\n\n            </td>\n          </tr>\n        </table>\n\n        <!-- ANDROID STORE LINK -->\n        <p style=\"margin:20px 0 0;font-size:12px;line-height:1.7;color:#6b7280;word-break:break-word;\">\n          Android users:\n          <a\n            href=\"https://play.google.com/store/apps/details?id=com.briffini.academy\"\n            target=\"_blank\"\n            style=\"color:#0d6efd;text-decoration:underline;\">\n            Download from Google Play Store\n          </a>\n        </p>\n\n      </div>\n\n      <!-- LOGIN INSTRUCTIONS -->\n      <div style=\"margin-top:35px;\">\n\n        <h2 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">\n          Login Instructions\n        </h2>\n\n        <ol style=\"padding-left:22px;line-height:1.9;font-size:14px;color:#4b5563;\">\n          <li>Install the mobile application using the download button above.</li>\n          <li>Open the app and log in using your username and password provided in this email.</li>\n          <li>Change your password after your first login, if the app supports password changes.</li>\n          <li>Keep your login credentials secure and do not share them with anyone.</li>\n        </ol>\n\n      </div>\n\n      <!-- SUPPORT -->\n      <div style=\"margin-top:30px;\">\n\n        <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n          If you experience any issues while installing the application or logging in,\n          please contact the academy support team for assistance.\n        </p>\n\n        <p style=\"margin-top:25px;font-size:15px;color:#111827;line-height:1.8;\">\n          Regards,<br/>\n          <strong>Xfini Academy Team</strong>\n        </p>\n\n      </div>\n\n    </td>\n  </tr>\n\n  <!-- SOCIAL MEDIA -->\n  <tr>\n    <td align=\"center\" style=\"padding:30px 20px 25px;background:#ffffff;\">\n\n      <p style=\"margin:0 0 18px;font-size:15px;color:#374151;font-weight:bold;\">\n        Follow Us On\n      </p>\n\n      <a href=\"https://www.instagram.com/xfini_academy_\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/2111/2111463.png\"\n          alt=\"Instagram\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n      <a href=\"https://www.facebook.com/share/1J63bGURqd/\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/733/733547.png\"\n          alt=\"Facebook\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td align=\"center\"\n      style=\"background:#f3f4f6;padding:20px;font-size:12px;color:#6b7280;line-height:1.8;\">\n\n      &copy; 2026 Xfini Academy. All Rights Reserved.<br/>\n      Empowering Students Through Smart Learning.\n\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
@@ -719,7 +728,7 @@
       "parameters": {
         "sendTo": "mahesh.m.chandran+xfini@gmail.com, abrahul02+xfini@gmail.com",
         "subject": "Xfini Academy - User Creation Failed",
-        "message": "=<!DOCTYPE html> <html lang=\"en\">  <head> <meta charset=\"UTF-8\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/> <title>User Creation Failed</title> </head>  <body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,sans-serif;\">  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f9;padding:30px 0;\">  <tr> <td align=\"center\">  <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\" background:#ffffff; border-radius:12px; overflow:hidden; box-shadow:0 4px 12px rgba(0,0,0,0.08); \">  <!-- HEADER --> <tr> <td align=\"center\" style=\"background:#dc3545;padding:35px 20px;\">  <h1 style=\" margin:0; color:#ffffff; font-size:28px; font-weight:bold; \"> User Creation Failed ❌ </h1>  <p style=\" margin:12px 0 0; color:#ffe5e5; font-size:16px; line-height:1.6; \"> A new student registration could not be completed </p>  </td> </tr>  <!-- BODY --> <tr> <td style=\"padding:40px 35px;color:#333333;\">  <p style=\"font-size:16px;margin-top:0;\"> Hello Team, </p>  <p style=\" font-size:15px; line-height:1.8; color:#4b5563; \"> The system failed to create a new user account for <strong>Xfini Academy</strong>. Please review the registration details below. </p>  <!-- STUDENT DETAILS --> <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\" margin-top:25px; border:1px solid #e5e7eb; border-radius:10px; background:#f9fafb; \">  <tr> <td width=\"35%\" style=\"font-weight:bold;color:#111827;\"> Student Name </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['First Name'] }} {{ $('Google Sheets Trigger').item.json['Last Name'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;color:#111827;\"> Email </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;color:#111827;\"> Phone </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['Phone Number(with country code )'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;color:#111827;\"> Device </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['Which device are you using?'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;color:#111827;\"> Plan </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['Your Subscription period'] }} </td> </tr>  <tr> <td style=\"font-weight:bold;color:#111827;\"> Timestamp </td>  <td style=\"color:#374151;\"> {{ $('Google Sheets Trigger').item.json['Timestamp'] }} </td> </tr>  </table>  <!-- ERROR DETAILS --> <div style=\"margin-top:35px;\">  <h3 style=\" margin-bottom:12px; color:#991b1b; font-size:20px; \"> Error Details </h3>  <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\" background:#fff5f5; border:1px solid #fecaca; border-radius:10px; \">  <tr> <td width=\"30%\" style=\" font-weight:bold; color:#991b1b; \"> Error Code </td>  <td style=\" color:#dc2626; word-break:break-word; \"> {{ $('HTTP Request').item.json.code || 'UNKNOWN_ERROR' }} </td> </tr>  <tr> <td style=\" font-weight:bold; color:#991b1b; \"> Message </td>  <td style=\" color:#dc2626; line-height:1.7; word-break:break-word; \"> {{ $('HTTP Request').item.json.error || 'Unknown error' }} </td> </tr>  </table>  </div>  <!-- SUGGESTED CHECKS --> <div style=\"margin-top:35px;\">  <h3 style=\" margin-bottom:12px; color:#111827; font-size:20px; \"> Suggested Checks </h3>  <ul style=\" padding-left:20px; line-height:1.9; font-size:15px; color:#4b5563; \">  <li>Verify whether the email already exists in Firebase Authentication</li>  <li>Check Firebase Admin SDK/service account configuration</li>  <li>Validate email format and required fields</li>  <li>Check backend API availability and logs</li>  <li>Review authentication quotas or restrictions</li>  </ul>  </div>  <!-- FOOTER TEXT --> <div style=\"margin-top:40px;\">  <p style=\" font-size:15px; color:#111827; line-height:1.8; \"> Regards,<br> <strong>Xfini Academy Automation System</strong> </p>  </div>  </td> </tr>  <!-- FOOTER --> <tr> <td align=\"center\" style=\" background:#f3f4f6; padding:20px; font-size:13px; color:#6b7280; line-height:1.8; \">  © 2026 Xfini Academy Internal Notification System  </td> </tr>  </table>  </td> </tr>  </table>  </body> </html>",
+        "message": "=<!DOCTYPE html>\n    <html lang=\"en\">\n    <head>\n      <meta charset=\"UTF-8\" />\n      <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n      <title>User Creation Failed</title>\n    </head>\n    <body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,sans-serif;\">\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f9;padding:30px 0;\">\n        <tr>\n          <td align=\"center\">\n            <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);\">\n              <!-- HEADER -->\n              <tr>\n                <td align=\"center\" style=\"background:#dc3545;padding:35px 20px;\">\n                  <h1 style=\"margin:0;color:#ffffff;font-size:28px;font-weight:bold;\">User Creation Failed ❌</h1>\n                  <p style=\"margin:12px 0 0;color:#ffe5e5;font-size:16px;line-height:1.6;\">A new student registration could not be completed</p>\n                </td>\n              </tr>\n    \n              <!-- BODY -->\n              <tr>\n                <td style=\"padding:40px 35px;color:#333333;\">\n                  <p style=\"font-size:16px;margin-top:0;\">Hello Team,</p>\n                  <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n                    The system failed to create a new user account for <strong>Xfini Academy</strong>. Please review the registration details below.\n                  </p>\n    \n                  <!-- STUDENT DETAILS -->\n                  <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"margin-top:25px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;\">\n                    <tr>\n                      <td width=\"35%\" style=\"font-weight:bold;color:#111827;\">Student Name</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['First Name'] }} {{ $('Google Sheets Trigger').item.json['Last Name'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Email</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Phone</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Phone Number(with country code )'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Device</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Which device are you using?'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Plan</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Your Subscription period'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Timestamp</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Timestamp'] }}</td>\n                    </tr>\n                  </table>\n    \n                  <!-- ERROR DETAILS -->\n                  <div style=\"margin-top:35px;\">\n                    <h3 style=\"margin-bottom:12px;color:#991b1b;font-size:20px;\">Error Details</h3>\n                    <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"background:#fff5f5;border:1px solid #fecaca;border-radius:10px;\">\n                      <tr>\n                        <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Error Code</td>\n                        <td style=\"color:#dc2626;word-break:break-word;\">\n                          {{ $('HTTP Request').item.json.code || 'UNKNOWN_ERROR' }}\n                        </td>\n                      </tr>\n                      <tr>\n                        <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Message</td>\n                        <td style=\"color:#dc2626;line-height:1.7;word-break:break-word;\">\n                          {{ $('HTTP Request').item.json.error || 'Unknown error' }}\n                        </td>\n                      </tr>\n                    </table>\n                  </div>\n\n                  <!-- SUGGESTED CHECKS -->\n                  <div style=\"margin-top:35px;\">\n                    <h3 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">Suggested Checks</h3>\n                    <ul style=\"padding-left:20px;line-height:1.9;font-size:15px;color:#4b5563;\">\n                      <li>Verify whether the email already exists in Firebase Authentication</li>\n                      <li>Check Firebase Admin SDK/service account configuration</li>\n                      <li>Validate email format and required fields</li>\n                      <li>Check backend API availability and logs</li>\n                      <li>Review authentication quotas or restrictions</li>\n                    </ul>\n                  </div>\n\n                  <!-- FOOTER TEXT -->\n                  <div style=\"margin-top:40px;\">\n                    <p style=\"font-size:15px;color:#111827;line-height:1.8;\">\n                      Regards,<br>\n                      <strong>Xfini Academy Automation System</strong>\n                    </p>\n                  </div>\n                </td>\n              </tr>\n\n              <!-- FOOTER -->\n              <tr>\n                <td align=\"center\" style=\"background:#f3f4f6;padding:20px;font-size:13px;color:#6b7280;line-height:1.8;\">\n                  © 2026 Xfini Academy Internal Notification System\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n      </table>\n    </body>\n    </html>",
         "options": {
           "appendAttribution": false
         }
@@ -817,7 +826,7 @@
       "main": [
         [
           {
-            "node": "Check if User Is Already Created Or Not",
+            "node": "Loop Over Items",
             "type": "main",
             "index": 0
           }
@@ -882,9 +891,10 @@
     "availableInMCP": false,
     "timeSavedMode": "fixed",
     "errorWorkflow": "3z1OacBXH6EEWnxC",
-    "callerPolicy": "workflowsFromSameOwner"
+    "callerPolicy": "workflowsFromSameOwner",
+    "saveExecutionProgress": true
   },
-  "versionId": "b9710109-68d7-4791-a561-661bf9c9b873",
+  "versionId": "7adc8373-824d-4255-bec4-83a99147e249",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "cb57639c2801ce54c04da9cc75e1e3e6d72a811b96e1652d94ffbe5dcbba2dbc"
@@ -893,16 +903,16 @@
   "id": "UT31Lz2K6yJn4FnJ",
   "tags": [
     {
-      "updatedAt": "2026-07-17T04:30:01.350Z",
-      "createdAt": "2026-07-17T04:29:50.447Z",
-      "id": "KGvn8dMBvhYlg97F",
-      "name": "Xfinia User Creation"
-    },
-    {
       "updatedAt": "2026-07-17T04:29:42.505Z",
       "createdAt": "2026-07-17T04:29:42.505Z",
       "id": "rYw13DOossf0SD66",
       "name": "Data Fetch"
+    },
+    {
+      "updatedAt": "2026-07-17T04:30:01.350Z",
+      "createdAt": "2026-07-17T04:29:50.447Z",
+      "id": "KGvn8dMBvhYlg97F",
+      "name": "Xfinia User Creation"
     }
   ]
 }
