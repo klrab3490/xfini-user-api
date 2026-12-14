@@ -79,6 +79,35 @@ app.use((req, res, next) => {
   next();
 });
 
+// If client (such as n8n) sends "axios: true", suppress 4xx/5xx HTTP status codes
+// and respond with HTTP 200 so n8n's Axios library does not throw an AxiosError string.
+app.use((req, res, next) => {
+  const wantsStatus200 =
+    req.headers['axios'] === 'true' || req.headers['x-axios'] === 'true' || req.query.suppressStatus === 'true';
+
+  if (wantsStatus200) {
+    const origStatus = res.status.bind(res);
+    res.status = (code) => {
+      res.locals.actualStatusCode = code;
+      return res;
+    };
+
+    const origJson = res.json.bind(res);
+    res.json = (data) => {
+      origStatus(200);
+      return origJson(data);
+    };
+
+    const origSend = res.send.bind(res);
+    res.send = (body) => {
+      origStatus(200);
+      return origSend(body);
+    };
+  }
+
+  next();
+});
+
 // Removed: the public admin-token endpoint is intentionally no longer supported.
 app.post('/api/getToken', (_req, res) =>
   res.status(410).json({
@@ -365,6 +394,92 @@ function makeStudentResponse(overrides = {}) {
   };
 }
 
+function computeSubscriptionEndDate(startDate, planData, planInput) {
+  const endDate = new Date(startDate);
+  const explicitDays = Number(planData?.durationInDays ?? planData?.durationDays ?? planData?.days);
+  if (Number.isFinite(explicitDays) && explicitDays > 0) {
+    endDate.setDate(endDate.getDate() + Math.trunc(explicitDays));
+    return endDate;
+  }
+
+  const explicitMonths = Number(planData?.durationMonths ?? planData?.months);
+  if (Number.isFinite(explicitMonths) && explicitMonths > 0) {
+    endDate.setMonth(endDate.getMonth() + Math.trunc(explicitMonths));
+    return endDate;
+  }
+
+  const label = String(planData?.name || planInput || '').trim();
+  if (/^\d+$/.test(label)) {
+    const months = parseInt(label, 10);
+    endDate.setMonth(endDate.getMonth() + (months > 0 ? months : 1));
+    return endDate;
+  }
+
+  const dayMatch = label.match(/(\d+)\s*day/i);
+  if (dayMatch) {
+    endDate.setDate(endDate.getDate() + parseInt(dayMatch[1], 10));
+    return endDate;
+  }
+
+  const monthMatch = label.match(/(\d+)\s*month/i);
+  if (monthMatch) {
+    endDate.setMonth(endDate.getMonth() + parseInt(monthMatch[1], 10));
+    return endDate;
+  }
+
+  const yearMatch = label.match(/(\d+)\s*year/i);
+  if (yearMatch) {
+    endDate.setFullYear(endDate.getFullYear() + parseInt(yearMatch[1], 10));
+    return endDate;
+  }
+
+  endDate.setMonth(endDate.getMonth() + 1);
+  return endDate;
+}
+
+function computeSubscriptionEndDate(startDate, planData, planInput) {
+  const endDate = new Date(startDate);
+  const explicitDays = Number(planData?.durationInDays ?? planData?.durationDays ?? planData?.days);
+  if (Number.isFinite(explicitDays) && explicitDays > 0) {
+    endDate.setDate(endDate.getDate() + Math.trunc(explicitDays));
+    return endDate;
+  }
+
+  const explicitMonths = Number(planData?.durationMonths ?? planData?.months);
+  if (Number.isFinite(explicitMonths) && explicitMonths > 0) {
+    endDate.setMonth(endDate.getMonth() + Math.trunc(explicitMonths));
+    return endDate;
+  }
+
+  const label = String(planData?.name || planInput || '').trim();
+  if (/^\d+$/.test(label)) {
+    const months = parseInt(label, 10);
+    endDate.setMonth(endDate.getMonth() + (months > 0 ? months : 1));
+    return endDate;
+  }
+
+  const dayMatch = label.match(/(\d+)\s*day/i);
+  if (dayMatch) {
+    endDate.setDate(endDate.getDate() + parseInt(dayMatch[1], 10));
+    return endDate;
+  }
+
+  const monthMatch = label.match(/(\d+)\s*month/i);
+  if (monthMatch) {
+    endDate.setMonth(endDate.getMonth() + parseInt(monthMatch[1], 10));
+    return endDate;
+  }
+
+  const yearMatch = label.match(/(\d+)\s*year/i);
+  if (yearMatch) {
+    endDate.setFullYear(endDate.getFullYear() + parseInt(yearMatch[1], 10));
+    return endDate;
+  }
+
+  endDate.setMonth(endDate.getMonth() + 1);
+  return endDate;
+}
+
 // POST /create-student
 app.post('/create-student', requireServiceToken, async (req, res) => {
   const { firstName, lastName, planmonths } = req.body;
@@ -417,8 +532,8 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
     );
   }
 
-  const months = parseInt(planmonths, 10);
-  if (!/^\d+$/.test(planmonths.trim()) || isNaN(months) || months <= 0 || months > 120) {
+  const requestedPlan = planmonths.trim();
+  if (requestedPlan.length > 100) {
     return res.status(400).json(
       makeStudentResponse({
         success: false,
@@ -432,11 +547,11 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
   }
 
   // Step 2 — Resolve subscription plan from Firestore
-  let planId, planName, price;
+  let planId, planName, price, planData;
   try {
     const plansSnap = await db
       .collection('subscriptionPlans')
-      .where('name', '==', planmonths)
+      .where('name', '==', requestedPlan)
       .where('isActive', '==', true)
       .limit(1)
       .get();
@@ -456,7 +571,8 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
 
     const planDoc = plansSnap.docs[0];
     planId = planDoc.id;
-    ({ name: planName, price } = planDoc.data());
+    planData = planDoc.data();
+    ({ name: planName, price } = planData);
   } catch {
     return res.status(500).json(
       makeStudentResponse({
@@ -526,8 +642,7 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
 
     // Step 6 — Write subscriptions
     const now = new Date();
-    const endDate = new Date(now);
-    endDate.setMonth(endDate.getMonth() + months);
+    const endDate = computeSubscriptionEndDate(now, planData, requestedPlan);
 
     const subscriptionRef = await db.collection('subscriptions').add({
       userId: uid,

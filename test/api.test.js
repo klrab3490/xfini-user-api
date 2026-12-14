@@ -46,7 +46,11 @@ const firestoreState = {
 };
 
 function resetFirestoreState() {
-  firestoreState.plans = [makeDoc('plan-6mo', { name: '6', price: 100, isActive: true })];
+  firestoreState.plans = [
+    makeDoc('plan-6mo', { name: '6', price: 100, isActive: true }),
+    makeDoc('plan-16d', { name: '16 DAYS PLAN', price: 50, isActive: true, durationInDays: 20, durationMonths: null }),
+    makeDoc('plan-2mo', { name: '2 MONTH PLAN', price: 120, isActive: true, durationInDays: null, durationMonths: 2 }),
+  ];
   firestoreState.courses = [
     makeDoc('course-1', { isActive: true, title: 'Open Disclosure [AT]' }),
     makeDoc('course-2', { isActive: true, title: 'Open Disclosure', isTest: true }),
@@ -740,7 +744,7 @@ test('GET /expiring-students validates authorization header if provided', async 
   assert.equal(bodyValid.success, true);
 });
 
-test('POST /create-student no longer suppresses status codes for axios', async () => {
+test('POST /create-student suppresses status codes to 200 for axios', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
     headers: {
@@ -751,12 +755,12 @@ test('POST /create-student no longer suppresses status codes for axios', async (
     body: JSON.stringify({ firstName: 'Jane' }),
   });
   const body = await res.json();
-  assert.equal(res.status, 400);
+  assert.equal(res.status, 200);
   assert.equal(body.success, false);
   assert.equal(body.code, 'INVALID_INPUT');
 });
 
-test('POST /create-student no longer suppresses status codes for x-axios', async () => {
+test('POST /create-student suppresses status codes to 200 for x-axios', async () => {
   const res = await fetch(`${baseUrl}/create-student`, {
     method: 'POST',
     headers: {
@@ -767,7 +771,77 @@ test('POST /create-student no longer suppresses status codes for x-axios', async
     body: JSON.stringify({ firstName: 'Jane' }),
   });
   const body = await res.json();
-  assert.equal(res.status, 400);
+  assert.equal(res.status, 200);
   assert.equal(body.success, false);
+  assert.equal(body.code, 'INVALID_INPUT');
+});
+
+test('POST /create-student supports day-based plan names like 16 DAYS PLAN', async () => {
+  resetFirestoreState();
+  createdUsers = [];
+
+  const before = Date.now();
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Bismitha',
+      lastName: 'Khadar',
+      email: 'bismi@example.com',
+      planmonths: '16 DAYS PLAN',
+    }),
+  });
+  const after = Date.now();
+  const body = await res.json();
+
+  assert.equal(res.status, 200);
+  assert.equal(body.success, true);
+  assert.equal(body.planId, 'plan-16d');
+  assert.equal(body.planName, '16 DAYS PLAN');
+
+  const twentyDaysMs = 20 * 24 * 60 * 60 * 1000;
+  const endMs = new Date(body.endDate).getTime();
+  assert.ok(endMs >= before + twentyDaysMs - 2000 && endMs <= after + twentyDaysMs + 2000);
+});
+
+test('POST /create-student supports month-based plan names like 2 MONTH PLAN', async () => {
+  resetFirestoreState();
+  createdUsers = [];
+
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Bismitha',
+      lastName: 'Khadar',
+      email: 'bismi2@example.com',
+      planmonths: '2 MONTH PLAN',
+    }),
+  });
+  const body = await res.json();
+
+  assert.equal(res.status, 200);
+  assert.equal(body.success, true);
+  assert.equal(body.planId, 'plan-2mo');
+  assert.equal(body.planName, '2 MONTH PLAN');
+
+  const expected = new Date();
+  expected.setMonth(expected.getMonth() + 2);
+  assert.ok(Math.abs(new Date(body.endDate).getTime() - expected.getTime()) < 5000);
+});
+
+test('POST /create-student rejects overly long planmonths values', async () => {
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Jane',
+      lastName: 'Doe',
+      email: 'jane@doe.com',
+      planmonths: 'A'.repeat(101),
+    }),
+  });
+  const body = await res.json();
+  assert.equal(res.status, 400);
   assert.equal(body.code, 'INVALID_INPUT');
 });
