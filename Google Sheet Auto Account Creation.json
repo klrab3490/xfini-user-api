@@ -29,10 +29,7 @@
       },
       "type": "n8n-nodes-base.googleSheetsTrigger",
       "typeVersion": 1,
-      "position": [
-        -1568,
-        400
-      ],
+      "position": [-1568, 400],
       "id": "ed2c38e6-2e5a-42d5-beae-c75ec887c932",
       "name": "Google Sheets Trigger",
       "notesInFlow": false,
@@ -85,10 +82,7 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [
-        -672,
-        256
-      ],
+      "position": [-672, 256],
       "id": "db6a7163-bfbf-4515-b6db-643e806c908f",
       "name": "HTTP Request",
       "alwaysOutputData": true,
@@ -136,10 +130,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [
-        -1344,
-        400
-      ],
+      "position": [-1344, 400],
       "id": "52aeda98-5333-4713-bf69-b932375eed17",
       "name": "Check if User Is Already Created Or Not"
     },
@@ -169,10 +160,7 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [
-        -448,
-        256
-      ],
+      "position": [-448, 256],
       "id": "f14c02d6-fb4e-4ec9-b91a-e01172cd6971",
       "name": "Check if POST Failed Or Not"
     },
@@ -197,9 +185,7 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": false,
           "mappingMode": "defineBelow",
-          "matchingColumns": [
-            "row_number"
-          ],
+          "matchingColumns": ["row_number"],
           "schema": [
             {
               "canBeUsedToMatch": true,
@@ -243,10 +229,7 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [
-        -224,
-        416
-      ],
+      "position": [-224, 416],
       "id": "f22ac96d-74d5-4519-9777-a1fcc153a301",
       "name": "Update Row in Sheet1",
       "retryOnFail": true,
@@ -266,10 +249,7 @@
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [
-        0,
-        480
-      ],
+      "position": [0, 480],
       "id": "44883e50-4533-487f-847b-72facf6342ed",
       "name": "Send a text message",
       "webhookId": "2e7566e6-9a6a-4f84-827e-e9711e0013a0",
@@ -286,10 +266,7 @@
       },
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [
-        -1120,
-        400
-      ],
+      "position": [-1120, 400],
       "id": "10eb1271-9bb7-41f0-ab72-0c55ec09ddd2",
       "name": "Loop Over Items"
     },
@@ -299,10 +276,7 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [
-        -896,
-        256
-      ],
+      "position": [-896, 256],
       "id": "782b7b79-3148-4646-b716-03846195f169",
       "name": "Code in JavaScript",
       "onError": "continueRegularOutput"
@@ -335,10 +309,7 @@
       },
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
-      "position": [
-        0,
-        16
-      ],
+      "position": [0, 16],
       "id": "bf214fe0-4274-4734-8eea-f52606d42173",
       "name": "Send a message",
       "webhookId": "2fadb3ee-3422-4f5b-92b5-483a6cb97a70",
@@ -370,9 +341,7 @@
           "attemptToConvertTypes": false,
           "convertFieldsToString": false,
           "mappingMode": "defineBelow",
-          "matchingColumns": [
-            "row_number"
-          ],
+          "matchingColumns": ["row_number"],
           "schema": [
             {
               "canBeUsedToMatch": true,
@@ -416,10 +385,7 @@
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [
-        -224,
-        112
-      ],
+      "position": [-224, 112],
       "id": "12cb8913-03a2-4865-8e97-d203127a812b",
       "name": "Update Row True",
       "retryOnFail": true,
@@ -441,10 +407,7 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [
-        0,
-        208
-      ],
+      "position": [0, 208],
       "id": "839c7645-cde4-44c5-9c66-acac2b15c9b2",
       "name": "Send an Email To Team Stating registration Success",
       "webhookId": "86a1ae86-d3ba-4b11-9329-1855b3479cae",
@@ -466,10 +429,7 @@
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [
-        0,
-        688
-      ],
+      "position": [0, 688],
       "id": "3b31fcc4-49f0-4efb-94e8-40b78183303e",
       "name": "Send an Email To Team Stating registration Failed",
       "webhookId": "d4e50537-1bc1-4ee2-b69a-4d6f97ed75f1",
@@ -485,10 +445,7 @@
       "name": "Add Row Number",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.5,
-      "position": [
-        -1456,
-        400
-      ],
+      "position": [-1456, 400],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -627,14 +584,10 @@
       ]
     },
     "Send an Email To Team Stating registration Success": {
-      "main": [
-        []
-      ]
+      "main": [[]]
     },
     "Send an Email To Team Stating registration Failed": {
-      "main": [
-        []
-      ]
+      "main": [[]]
     },
     "Google Sheets Trigger": {
       "main": [
