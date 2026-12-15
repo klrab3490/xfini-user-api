@@ -59,6 +59,7 @@ function resetFirestoreState() {
   firestoreState.users = new Map();
   firestoreState.subscriptions = [];
   firestoreState.throwError = false;
+  createdUsers = [];
 }
 
 function makeSubscriptionSnap(docs) {
@@ -160,12 +161,33 @@ firestoreFake.Timestamp = {
 let createdUsers = [];
 const authFake = () => ({
   createUser: async ({ email, password, displayName }) => {
+    if (createdUsers.some((u) => u.email === email)) {
+      const err = new Error('The email address is already in use by another account.');
+      err.code = 'auth/email-already-exists';
+      throw err;
+    }
     const uid = `uid-${createdUsers.length + 1}`;
-    createdUsers.push({ uid, email, password, displayName });
+    const user = {
+      uid,
+      email,
+      password,
+      displayName,
+      metadata: { creationTime: new Date().toISOString() },
+    };
+    createdUsers.push(user);
     return { uid };
   },
   getUser: async (uid) => {
     const user = createdUsers.find((u) => u.uid === uid);
+    if (!user) {
+      const err = new Error('User not found');
+      err.code = 'auth/user-not-found';
+      throw err;
+    }
+    return user;
+  },
+  getUserByEmail: async (email) => {
+    const user = createdUsers.find((u) => u.email === email);
     if (!user) {
       const err = new Error('User not found');
       err.code = 'auth/user-not-found';
@@ -844,4 +866,130 @@ test('POST /create-student rejects overly long planmonths values', async () => {
   const body = await res.json();
   assert.equal(res.status, 400);
   assert.equal(body.code, 'INVALID_INPUT');
+});
+
+test('POST /create-student stores createdBy from body or header and defaults to api', async () => {
+  resetFirestoreState();
+
+  const resDefault = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Default',
+      lastName: 'Creator',
+      email: 'default-creator@example.com',
+      planmonths: '6',
+    }),
+  });
+  const bodyDefault = await resDefault.json();
+  assert.equal(resDefault.status, 200);
+  assert.equal(bodyDefault.createdBy, 'api');
+  assert.ok(bodyDefault.createdAt);
+  assert.equal(firestoreState.users.get(bodyDefault.userId).createdBy, 'api');
+
+  const resBody = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Body',
+      lastName: 'Creator',
+      email: 'body-creator@example.com',
+      planmonths: '6',
+      createdBy: 'admin@xfini.com',
+    }),
+  });
+  const bodyCustom = await resBody.json();
+  assert.equal(resBody.status, 200);
+  assert.equal(bodyCustom.createdBy, 'admin@xfini.com');
+  assert.equal(firestoreState.users.get(bodyCustom.userId).createdBy, 'admin@xfini.com');
+
+  const resHeader = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer test-service-token',
+      'x-created-by': 'n8n-sheet-sync',
+    },
+    body: JSON.stringify({
+      firstName: 'Header',
+      lastName: 'Creator',
+      email: 'header-creator@example.com',
+      planmonths: '6',
+    }),
+  });
+  const bodyHeader = await resHeader.json();
+  assert.equal(resHeader.status, 200);
+  assert.equal(bodyHeader.createdBy, 'n8n-sheet-sync');
+  assert.equal(firestoreState.users.get(bodyHeader.userId).createdBy, 'n8n-sheet-sync');
+});
+
+test('POST /create-student returns createdBy and createdAt when user already exists', async () => {
+  resetFirestoreState();
+  const createdAtDate = new Date('2026-05-10T08:30:00.000Z');
+  createdUsers.push({
+    uid: 'existing-uid-1',
+    email: 'existing@example.com',
+    displayName: 'Existing Student',
+    metadata: { creationTime: '2026-05-10T08:29:59.000Z' },
+  });
+  firestoreState.users.set('existing-uid-1', {
+    email: 'existing@example.com',
+    displayName: 'Existing Student',
+    role: 'student',
+    createdBy: 'rahul@xfini.com',
+    createdAt: firestoreFake.Timestamp.fromDate(createdAtDate),
+  });
+
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Existing',
+      lastName: 'Student',
+      email: 'existing@example.com',
+      planmonths: '6',
+    }),
+  });
+  const body = await res.json();
+
+  assert.equal(res.status, 400);
+  assert.equal(body.success, false);
+  assert.equal(body.code, 'auth/email-already-exists');
+  assert.equal(body.error, 'User already exists.');
+  assert.equal(body.userId, 'existing-uid-1');
+  assert.equal(body.displayName, 'Existing Student');
+  assert.equal(body.createdBy, 'rahul@xfini.com');
+  assert.equal(body.createdAt, '2026-05-10T08:30:00.000Z');
+});
+
+test('POST /create-student falls back to Auth creationTime and createdByEmail when user already exists', async () => {
+  resetFirestoreState();
+  createdUsers.push({
+    uid: 'existing-uid-2',
+    email: 'legacy@example.com',
+    displayName: 'Legacy Student',
+    metadata: { creationTime: '2026-01-15T12:00:00.000Z' },
+  });
+  firestoreState.users.set('existing-uid-2', {
+    email: 'legacy@example.com',
+    createdByEmail: 'ops@xfini.com',
+  });
+
+  const res = await fetch(`${baseUrl}/create-student`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer test-service-token' },
+    body: JSON.stringify({
+      firstName: 'Legacy',
+      lastName: 'Student',
+      email: 'legacy@example.com',
+      planmonths: '6',
+    }),
+  });
+  const body = await res.json();
+
+  assert.equal(res.status, 400);
+  assert.equal(body.success, false);
+  assert.equal(body.code, 'auth/email-already-exists');
+  assert.equal(body.createdBy, 'ops@xfini.com');
+  assert.equal(body.createdAt, '2026-01-15T12:00:00.000Z');
 });

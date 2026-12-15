@@ -335,12 +335,6 @@ app.get('/expiring-students', requireServiceToken, async (req, res) => {
         }
       }
 
-      const toIsoString = (val) => {
-        if (!val) return null;
-        if (typeof val.toDate === 'function') return val.toDate().toISOString();
-        return new Date(val).toISOString();
-      };
-
       return {
         userId,
         email,
@@ -374,6 +368,56 @@ app.get('/expiring-students', requireServiceToken, async (req, res) => {
   }
 });
 
+function toIsoString(val) {
+  if (!val) return null;
+  const date = typeof val.toDate === 'function' ? val.toDate() : new Date(val);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+/**
+ * Extracts who initiated student creation from the request body or headers.
+ */
+function resolveCreatedBy(req) {
+  const candidates = [req.body?.createdBy, req.headers?.['x-created-by']];
+  for (const candidate of candidates) {
+    if (typeof candidate === 'string' && candidate.trim().length > 0) {
+      return candidate.trim().slice(0, 200);
+    }
+  }
+  return 'api';
+}
+
+/**
+ * Looks up an existing user's creator and creation timestamp from Auth and Firestore.
+ */
+async function getExistingUserInfo(email) {
+  try {
+    const existingAuthUser = await auth.getUserByEmail(email);
+    const userId = existingAuthUser?.uid || null;
+    const authCreatedAt = toIsoString(existingAuthUser?.metadata?.creationTime);
+    let createdBy = null;
+    let firestoreCreatedAt = null;
+
+    if (userId) {
+      const userDoc = await db.collection('users').doc(userId).get();
+      if (userDoc.exists) {
+        const userData = userDoc.data() || {};
+        createdBy = userData.createdBy ?? userData.createdByEmail ?? userData.createdByName ?? null;
+        firestoreCreatedAt = toIsoString(userData.createdAt);
+      }
+    }
+
+    return {
+      userId,
+      displayName: existingAuthUser?.displayName || null,
+      createdBy,
+      createdAt: firestoreCreatedAt || authCreatedAt || null,
+    };
+  } catch {
+    return { userId: null, displayName: null, createdBy: null, createdAt: null };
+  }
+}
+
 function makeStudentResponse(overrides = {}) {
   return {
     success: false,
@@ -388,6 +432,8 @@ function makeStudentResponse(overrides = {}) {
     subscriptionId: null,
     assignedCourses: 0,
     endDate: null,
+    createdBy: null,
+    createdAt: null,
     code: null,
     error: null,
     ...overrides,
@@ -496,6 +542,7 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
 
   const displayName = firstName && lastName ? `${toProper(firstName)} ${toProper(lastName)}` : null;
   const password = crypto.randomBytes(18).toString('base64url');
+  const createdBy = resolveCreatedBy(req);
 
   // Step 1 — Validate input
   if (
@@ -629,6 +676,7 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
         email,
         displayName,
         role,
+        createdBy,
         assignedModules: [],
         assignedCourseIds: [],
         deviceRestriction: {
@@ -686,6 +734,8 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
         subscriptionId: subscriptionRef.id,
         assignedCourses: assignedCourseIds.length,
         endDate: endDate.toISOString(),
+        createdBy,
+        createdAt: now.toISOString(),
       }),
     );
   } catch (error) {
@@ -699,6 +749,27 @@ app.post('/create-student', requireServiceToken, async (req, res) => {
     if (process.env.NODE_ENV !== 'test') {
       console.error('Student creation failed:', error.code || 'UNKNOWN_ERROR');
     }
+
+    if (error?.code === 'auth/email-already-exists') {
+      const existing = await getExistingUserInfo(email);
+      return res.status(400).json(
+        makeStudentResponse({
+          success: false,
+          code: 'auth/email-already-exists',
+          error: 'User already exists.',
+          userId: existing.userId,
+          email,
+          displayName: existing.displayName || displayName,
+          role,
+          planName: planName || null,
+          planId: planId || null,
+          assignedCourses: assignedCourseIds ? assignedCourseIds.length : 0,
+          createdBy: existing.createdBy,
+          createdAt: existing.createdAt,
+        }),
+      );
+    }
+
     return res.status(400).json(
       makeStudentResponse({
         success: false,
