@@ -483,49 +483,6 @@ function computeSubscriptionEndDate(startDate, planData, planInput) {
   return endDate;
 }
 
-function computeSubscriptionEndDate(startDate, planData, planInput) {
-  const endDate = new Date(startDate);
-  const explicitDays = Number(planData?.durationInDays ?? planData?.durationDays ?? planData?.days);
-  if (Number.isFinite(explicitDays) && explicitDays > 0) {
-    endDate.setDate(endDate.getDate() + Math.trunc(explicitDays));
-    return endDate;
-  }
-
-  const explicitMonths = Number(planData?.durationMonths ?? planData?.months);
-  if (Number.isFinite(explicitMonths) && explicitMonths > 0) {
-    endDate.setMonth(endDate.getMonth() + Math.trunc(explicitMonths));
-    return endDate;
-  }
-
-  const label = String(planData?.name || planInput || '').trim();
-  if (/^\d+$/.test(label)) {
-    const months = parseInt(label, 10);
-    endDate.setMonth(endDate.getMonth() + (months > 0 ? months : 1));
-    return endDate;
-  }
-
-  const dayMatch = label.match(/(\d+)\s*day/i);
-  if (dayMatch) {
-    endDate.setDate(endDate.getDate() + parseInt(dayMatch[1], 10));
-    return endDate;
-  }
-
-  const monthMatch = label.match(/(\d+)\s*month/i);
-  if (monthMatch) {
-    endDate.setMonth(endDate.getMonth() + parseInt(monthMatch[1], 10));
-    return endDate;
-  }
-
-  const yearMatch = label.match(/(\d+)\s*year/i);
-  if (yearMatch) {
-    endDate.setFullYear(endDate.getFullYear() + parseInt(yearMatch[1], 10));
-    return endDate;
-  }
-
-  endDate.setMonth(endDate.getMonth() + 1);
-  return endDate;
-}
-
 // POST /create-student
 app.post('/create-student', requireServiceToken, async (req, res) => {
   const { firstName, lastName, planmonths } = req.body;
