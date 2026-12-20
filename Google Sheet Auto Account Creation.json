@@ -29,9 +29,12 @@
       },
       "type": "n8n-nodes-base.googleSheetsTrigger",
       "typeVersion": 1,
-      "position": [-1568, 400],
+      "position": [
+        -1584,
+        480
+      ],
       "id": "ed2c38e6-2e5a-42d5-beae-c75ec887c932",
-      "name": "Google Sheets Trigger",
+      "name": "On New Sheet Row",
       "notesInFlow": false,
       "retryOnFail": true,
       "notes": "Data Fetch Failed",
@@ -82,9 +85,12 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
-      "position": [-672, 256],
+      "position": [
+        -240,
+        528
+      ],
       "id": "db6a7163-bfbf-4515-b6db-643e806c908f",
-      "name": "HTTP Request",
+      "name": "Create Student Account",
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
       "credentials": {
@@ -130,7 +136,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [-1344, 400],
+      "position": [
+        -1136,
+        240
+      ],
       "id": "52aeda98-5333-4713-bf69-b932375eed17",
       "name": "Check if User Is Already Created Or Not"
     },
@@ -160,98 +169,29 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
-      "position": [-448, 256],
+      "position": [
+        -16,
+        528
+      ],
       "id": "f14c02d6-fb4e-4ec9-b91a-e01172cd6971",
-      "name": "Check if POST Failed Or Not"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "documentId": {
-          "__rl": true,
-          "value": "14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ",
-          "mode": "list",
-          "cachedResultName": "   Briffini Academy New Admission (Responses)",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ/edit?usp=drivesdk"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": 1767212848,
-          "mode": "list",
-          "cachedResultName": "Form responses 1",
-          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ/edit#gid=1767212848"
-        },
-        "columns": {
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false,
-          "mappingMode": "defineBelow",
-          "matchingColumns": ["row_number"],
-          "schema": [
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "row_number",
-              "id": "row_number",
-              "readOnly": true,
-              "removed": false,
-              "required": false,
-              "type": "number"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "Email(This will be your username for the mobile app.)",
-              "id": "Email(This will be your username for the mobile app.)",
-              "removed": false,
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "Status",
-              "id": "Status",
-              "removed": false,
-              "required": false,
-              "type": "string"
-            }
-          ],
-          "value": {
-            "Email(This will be your username for the mobile app.)": "={{ $json.email }}",
-            "Status": "={{ $json.success === false ? 'Failed' : 'Done' }}",
-            "row_number": "={{ $('Add Row Number').item.json.row_number }}"
-          }
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [-224, 416],
-      "id": "f22ac96d-74d5-4519-9777-a1fcc153a301",
-      "name": "Update Row in Sheet1",
-      "retryOnFail": true,
-      "alwaysOutputData": false,
-      "credentials": {
-        "googleSheetsOAuth2Api": {
-          "id": "RC4DOPgXj3g52wmR",
-          "name": "Google Sheets account"
-        }
-      }
+      "name": "Is Account Created?"
     },
     {
       "parameters": {
         "chatId": "-1003767953433",
-        "text": "={{ $('HTTP Request').item.json.success ? \n    `✅ User Created Successfully\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    🔑 Password: ${$('HTTP Request').item.json.password}`\n\n    :\n\n    `❌ User Creation Failed\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    ⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n    ⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n    }}",
-        "additionalFields": {}
+        "text": "={{ $('Create Student Account').item.json.success ? \n    `\u2705 User Created Successfully\n\n    \ud83d\udc64 Name: ${$('Create Student Account').item.json.displayName || $('Add Row Number').item.json['First Name'] + ' ' + $('Add Row Number').item.json['Last Name']}\n    \ud83d\udce7 Email: ${$('Create Student Account').item.json.email || $('Add Row Number').item.json['Email(This will be your username for the mobile app.)']}\n    \ud83d\udd11 Password: ${$('Create Student Account').item.json.password}\n    \u23f1\ufe0f Created At: ${$('Create Student Account').item.json.createdAt ? DateTime.fromISO($('Create Student Account').item.json.createdAt).setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a') : DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a')}`\n\n    :\n\n    `\u274c User Creation Failed\n\n    \ud83d\udc64 Name: ${$('Create Student Account').item.json.displayName || $('Add Row Number').item.json['First Name'] + ' ' + $('Add Row Number').item.json['Last Name']}\n    \ud83d\udce7 Email: ${$('Create Student Account').item.json.email || $('Add Row Number').item.json['Email(This will be your username for the mobile app.)']}\n    \ud83d\udcf1 Phone: ${$('Add Row Number').item.json['Phone Number(with country code )'] || 'Not available'}\n    \ud83d\udcf2 Device: ${$('Add Row Number').item.json['Which device are you using?'] || 'Not available'}\n    \ud83d\udce6 Plan: ${$('Add Row Number').item.json['Your Subscription period'] || 'Not available'}\n    \ud83d\udd52 Form Submitted: ${$('Add Row Number').item.json['Timestamp'] || 'Not available'}\n    \u23f1\ufe0f Attempted At: ${DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a')}\n    \ud83d\udcc5 Originally Created At: ${$('Create Student Account').item.json.createdAt ? DateTime.fromISO($('Create Student Account').item.json.createdAt).setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a') : 'Not available'}\n    \ud83d\udee0\ufe0f Created By: ${$('Create Student Account').item.json.createdBy || 'Not available'}\n    \u26a0\ufe0f Error Code: ${$('Create Student Account').item.json.code || 'UNKNOWN_ERROR'}\n    \u26a0\ufe0f Reason: ${$('Create Student Account').item.json.error || 'Unknown error'}`\n    }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
       },
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1.2,
-      "position": [0, 480],
+      "position": [
+        432,
+        720
+      ],
       "id": "44883e50-4533-487f-847b-72facf6342ed",
-      "name": "Send a text message",
+      "name": "Send Telegram Status",
       "webhookId": "2e7566e6-9a6a-4f84-827e-e9711e0013a0",
       "credentials": {
         "telegramApi": {
@@ -266,19 +206,25 @@
       },
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
-      "position": [-1120, 400],
+      "position": [
+        -912,
+        432
+      ],
       "id": "10eb1271-9bb7-41f0-ab72-0c55ec09ddd2",
-      "name": "Loop Over Items"
+      "name": "Loop Pending Students"
     },
     {
       "parameters": {
-        "jsCode": "// n8n Code node — place between the form-parsing node and the /create-student HTTP node.\n// Input: expects the form's \"Your Subscription period\" answer on $json.subscriptionPeriod\n// (rename to match your actual field key) and, if \"Other\" was picked, the free-text\n// value on $json.subscriptionPeriodOther.\n// Output: adds $json.planmonths set to the exact `name` stored in Firestore's\n// subscriptionPlans collection, so /create-student's `name == planmonths` match succeeds.\n\nconst FORM_TO_PLAN_NAME = {\n  '16 days': '16 DAYS PLAN',\n  '1 month': '1 MONTH PLAN',\n  '2 month': '2 MONTH PLAN',\n  '3 month': '3 MONTH PLAN',\n  '3 months': '3 MONTH PLAN',\n  '1 day': '1 day',\n  '365 days': '365 Days Plan',\n};\n\nconst raw = $input.first().json['Your Subscription period'];\nconst answer = raw === 'Other' ? $input.first().json['Your Subscription period'] : raw;\nconst planName = FORM_TO_PLAN_NAME[String(answer).trim().toLowerCase()];\n\nif (!planName) {\n  throw new Error(`No matching subscription plan for form answer: \"${answer}\"`);\n}\n\nreturn { ...$input, planmonths: planName };\n"
+        "jsCode": "// n8n Code node \u2014 place between the form-parsing node and the /create-student HTTP node.\n// Input: expects the form's \"Your Subscription period\" answer on $json.subscriptionPeriod\n// (rename to match your actual field key) and, if \"Other\" was picked, the free-text\n// value on $json.subscriptionPeriodOther.\n// Output: adds $json.planmonths set to the exact `name` stored in Firestore's\n// subscriptionPlans collection, so /create-student's `name == planmonths` match succeeds.\n\nconst FORM_TO_PLAN_NAME = {\n  '16 days': '16 DAYS PLAN',\n  '1 month': '1 MONTH PLAN',\n  '2 month': '2 MONTH PLAN',\n  '3 month': '3 MONTH PLAN',\n  '3 months': '3 MONTH PLAN',\n  '1 day': '1 day',\n  '365 days': '365 Days Plan',\n};\n\nconst raw = $input.first().json['Your Subscription period'];\nconst answer = raw === 'Other' ? $input.first().json['Your Subscription period'] : raw;\nconst planName = FORM_TO_PLAN_NAME[String(answer).trim().toLowerCase()];\n\nif (!planName) {\n  throw new Error(`No matching subscription plan for form answer: \"${answer}\"`);\n}\n\nreturn { ...$input, planmonths: planName };\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [-896, 256],
+      "position": [
+        -688,
+        176
+      ],
       "id": "782b7b79-3148-4646-b716-03846195f169",
-      "name": "Code in JavaScript",
+      "name": "Map Subscription Plan",
       "onError": "continueRegularOutput"
     },
     {
@@ -288,7 +234,7 @@
           "__rl": true,
           "value": "1452636068535861300",
           "mode": "list",
-          "cachedResultName": "ILLUM👁INATI",
+          "cachedResultName": "ILLUM\ud83d\udc41INATI",
           "cachedResultUrl": "https://discord.com/channels/1452636068535861300"
         },
         "channelId": {
@@ -298,7 +244,7 @@
           "cachedResultName": "xfini-user-creation",
           "cachedResultUrl": "https://discord.com/channels/1452636068535861300/1530831929400758427"
         },
-        "content": "={{ $('HTTP Request').item.json.success ? \n    `✅ User Created Successfully\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    🔑 Password: ${$('HTTP Request').item.json.password}`\n\n    :\n\n    `❌ User Creation Failed\n\n    👤 Name: ${$('HTTP Request').item.json.displayName || $('Google Sheets Trigger').item.json['First Name'] + ' ' + $('Google Sheets Trigger').item.json['Last Name']}\n    📧 Email: ${$('HTTP Request').item.json.email || $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)']}\n    ⚠️ Error Code: ${$('HTTP Request').item.json.code || '400'}\n    ⚠️ Reason: ${$('HTTP Request').item.json.error || 'Unknown error'}`\n    }}",
+        "content": "={{ $('Create Student Account').item.json.success ? \n    `\u2705 User Created Successfully\n\n    \ud83d\udc64 Name: ${$('Create Student Account').item.json.displayName || $('Add Row Number').item.json['First Name'] + ' ' + $('Add Row Number').item.json['Last Name']}\n    \ud83d\udce7 Email: ${$('Create Student Account').item.json.email || $('Add Row Number').item.json['Email(This will be your username for the mobile app.)']}\n    \ud83d\udd11 Password: ${$('Create Student Account').item.json.password}\n    \u23f1\ufe0f Created At: ${$('Create Student Account').item.json.createdAt ? DateTime.fromISO($('Create Student Account').item.json.createdAt).setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a') : DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a')}`\n\n    :\n\n    `\u274c User Creation Failed\n\n    \ud83d\udc64 Name: ${$('Create Student Account').item.json.displayName || $('Add Row Number').item.json['First Name'] + ' ' + $('Add Row Number').item.json['Last Name']}\n    \ud83d\udce7 Email: ${$('Create Student Account').item.json.email || $('Add Row Number').item.json['Email(This will be your username for the mobile app.)']}\n    \ud83d\udcf1 Phone: ${$('Add Row Number').item.json['Phone Number(with country code )'] || 'Not available'}\n    \ud83d\udcf2 Device: ${$('Add Row Number').item.json['Which device are you using?'] || 'Not available'}\n    \ud83d\udce6 Plan: ${$('Add Row Number').item.json['Your Subscription period'] || 'Not available'}\n    \ud83d\udd52 Form Submitted: ${$('Add Row Number').item.json['Timestamp'] || 'Not available'}\n    \u23f1\ufe0f Attempted At: ${DateTime.now().setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a')}\n    \ud83d\udcc5 Originally Created At: ${$('Create Student Account').item.json.createdAt ? DateTime.fromISO($('Create Student Account').item.json.createdAt).setZone('Asia/Kolkata').toFormat('dd MMM yyyy \u00b7 h:mm:ss a') : 'Not available'}\n    \ud83d\udee0\ufe0f Created By: ${$('Create Student Account').item.json.createdBy || 'Not available'}\n    \u26a0\ufe0f Error Code: ${$('Create Student Account').item.json.code || 'UNKNOWN_ERROR'}\n    \u26a0\ufe0f Reason: ${$('Create Student Account').item.json.error || 'Unknown error'}`\n    }}",
         "options": {},
         "embeds": {
           "values": []
@@ -309,9 +255,12 @@
       },
       "type": "n8n-nodes-base.discord",
       "typeVersion": 2,
-      "position": [0, 16],
+      "position": [
+        432,
+        336
+      ],
       "id": "bf214fe0-4274-4734-8eea-f52606d42173",
-      "name": "Send a message",
+      "name": "Send Discord Status",
       "webhookId": "2fadb3ee-3422-4f5b-92b5-483a6cb97a70",
       "credentials": {
         "discordBotApi": {
@@ -338,56 +287,222 @@
           "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ/edit#gid=1767212848"
         },
         "columns": {
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false,
           "mappingMode": "defineBelow",
-          "matchingColumns": ["row_number"],
-          "schema": [
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "row_number",
-              "id": "row_number",
-              "readOnly": true,
-              "removed": false,
-              "required": false,
-              "type": "number"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "Email(This will be your username for the mobile app.)",
-              "id": "Email(This will be your username for the mobile app.)",
-              "removed": false,
-              "required": false,
-              "type": "string"
-            },
-            {
-              "canBeUsedToMatch": true,
-              "defaultMatch": false,
-              "display": true,
-              "displayName": "Status",
-              "id": "Status",
-              "removed": false,
-              "required": false,
-              "type": "string"
-            }
-          ],
           "value": {
             "Email(This will be your username for the mobile app.)": "={{ $json.email }}",
-            "Status": "={{ $json.success === false ? 'Failed' : 'Done' }}",
-            "row_number": "={{ $('Add Row Number').item.json.row_number }}"
-          }
+            "Status": "Done",
+            "row_number": "={{ $('Add Row Number').item.json.row_number }}",
+            "Created By": "xfini-bot"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email(This will be your username for the mobile app.)",
+              "displayName": "Email(This will be your username for the mobile app.)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number(with country code)",
+              "displayName": "Phone Number(with country code)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Join Date in Xfini Academy",
+              "displayName": "Your Join Date in Xfini Academy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Practical Exam Date",
+              "displayName": "Your Practical Exam Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Subscription period",
+              "displayName": "Your Subscription period",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Which device are you using?",
+              "displayName": "Which device are you using?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Agency Name",
+              "displayName": "Your Agency Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Prospect Employer Name (if not, Give None)",
+              "displayName": "Your Prospect Employer Name (if not, Give None)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "                      Terms And Conditions\nWelcome to Xfini Academy for Nurses. By accessing this platform and engaging with any of its educational content, you acknowledge and agree to the following legally binding terms. All material provided within this platform\u2014including but not limited to videos, audio recordings, presentation slides, written documents, illustrations, and any supporting digital or printed media\u2014is the exclusive intellectual property of Xfini Academy for Nurses and its contributors. These materials are protected under national and international copyright legislation, including the Copyright and Related Rights Act, 2000 of Ireland and The Copyright Act, 1957 (as amended) of India.\n\nThis educational content is provided strictly for personal learning and professional development. Any attempt to download, copy, reproduce, screen-record, distribute, transmit, alter, adapt, translate, publicly display, or upload any part of the content to third-party platforms or social networks constitutes an infringement of copyright law. Sharing materials in any form, including via email, messaging services, cloud storage, or learning forums, without explicit, prior written consent from Xfini Academy for Nurses is strictly prohibited.\n\nSuch unauthorised actions are considered serious offences and may result in immediate revocation of access to all resources and services offered by Xfini Academy for Nurses. Furthermore, violators may face civil and criminal liability. Under Section 140 to 146 of the Irish Copyright and Related Rights Act, 2000, and Sections 63 to 70 of the Indian Copyright Act, 1957, copyright infringement may lead to legal proceedings, substantial financial penalties, and, in certain cases, imprisonment.\n\nAccess to the online classes and the application will be available only until your exam date. After that, all access will be cancelled immediately, regardless of whether you have taken a 16-day, 1-month, or 2-month course.Refunds will be processed only upon submission of valid supporting documents, and the refundable amount will be calculated after deducting the fees for the classes already attended and any applicable administrative charges.\n\nBy proceeding to access and use this platform, you confirm your understanding of and commitment to upholding these copyright conditions. You agree to respect the creative and intellectual efforts that underpin the development of these educational resources. If you are uncertain about any aspect of acceptable usage or if you wish to obtain permission for specific purposes, we urge you to contact  Xfini Academy for Nurses directly.\n\nCourse Continuity Policy\nOnce a student is enrolled in the course offered by Xfini Academy for Nurses, the course must be attended continuously without interruption. Freezing, pausing, postponing the course during the enrolled period is strictly not permitted under any circumstances, unless it is a medical emergency.\nStudents are expected to attend and complete the course within the allocated duration provided at the time of enrollment. Failure to continue the course regularly will not entitle the student to an extension, rescheduling, or additional access period. By enrolling in the programme, the student acknowledges and agrees to comply with this continuous learning policy.\n\nWe thank you for your cooperation in safeguarding the integrity of our educational assets and for contributing to a culture of respect, responsibility, and legal compliance.",
+              "displayName": "                      Terms And Conditions\nWelcome to Xfini Academy for Nurses. By accessing this platform and engaging with any of its educational content, you acknowledge and agree to the following legally binding terms. All material provided within this platform\u2014including but not limited to videos, audio recordings, presentation slides, written documents, illustrations, and any supporting digital or printed media\u2014is the exclusive intellectual property of Xfini Academy for Nurses and its contributors. These materials are protected under national and international copyright legislation, including the Copyright and Related Rights Act, 2000 of Ireland and The Copyright Act, 1957 (as amended) of India.\n\nThis educational content is provided strictly for personal learning and professional development. Any attempt to download, copy, reproduce, screen-record, distribute, transmit, alter, adapt, translate, publicly display, or upload any part of the content to third-party platforms or social networks constitutes an infringement of copyright law. Sharing materials in any form, including via email, messaging services, cloud storage, or learning forums, without explicit, prior written consent from Xfini Academy for Nurses is strictly prohibited.\n\nSuch unauthorised actions are considered serious offences and may result in immediate revocation of access to all resources and services offered by Xfini Academy for Nurses. Furthermore, violators may face civil and criminal liability. Under Section 140 to 146 of the Irish Copyright and Related Rights Act, 2000, and Sections 63 to 70 of the Indian Copyright Act, 1957, copyright infringement may lead to legal proceedings, substantial financial penalties, and, in certain cases, imprisonment.\n\nAccess to the online classes and the application will be available only until your exam date. After that, all access will be cancelled immediately, regardless of whether you have taken a 16-day, 1-month, or 2-month course.Refunds will be processed only upon submission of valid supporting documents, and the refundable amount will be calculated after deducting the fees for the classes already attended and any applicable administrative charges.\n\nBy proceeding to access and use this platform, you confirm your understanding of and commitment to upholding these copyright conditions. You agree to respect the creative and intellectual efforts that underpin the development of these educational resources. If you are uncertain about any aspect of acceptable usage or if you wish to obtain permission for specific purposes, we urge you to contact  Xfini Academy for Nurses directly.\n\nCourse Continuity Policy\nOnce a student is enrolled in the course offered by Xfini Academy for Nurses, the course must be attended continuously without interruption. Freezing, pausing, postponing the course during the enrolled period is strictly not permitted under any circumstances, unless it is a medical emergency.\nStudents are expected to attend and complete the course within the allocated duration provided at the time of enrollment. Failure to continue the course regularly will not entitle the student to an extension, rescheduling, or additional access period. By enrolling in the programme, the student acknowledges and agrees to comply with this continuous learning policy.\n\nWe thank you for your cooperation in safeguarding the integrity of our educational assets and for contributing to a culture of respect, responsibility, and legal compliance.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Recruiter\u2019s Name(if not, give None)",
+              "displayName": "Your Recruiter\u2019s Name(if not, give None)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Xfini Academy \u2013 Student Attendance & Professional Conduct Policy\nAttendance Policy\nStudents are required to attend all online classes regularly and punctually. Continuous absence for 3 consecutive days without prior communication or approval will result in: Removal from the official student group Revocation of app/platform access Repeated irregular attendance or frequent class skipping may also lead to suspension or revocation of access. Attendance will be monitored automatically through the Zoom attendance system.\nProfessional Participation Guidelines\nStudents are expected to attend classes professionally and actively participate during sessions. Cameras should remain ON during classes unless a valid reason has been communicated in advance. Students temporarily unavailable (e.g., getting ready for work) must rejoin properly and inform faculty if necessary. By approximately 7:00 PM \u2013 7:15 PM, students are expected to be fully attentive and actively participating.\nClassroom Conduct Rules\nAttending classes while driving is strictly prohibited due to safety concerns. Attending classes from bed or in an unprofessional manner is not acceptable. Students must maintain a respectful and professional learning environment at all times. Respect towards faculty, classmates, and the programme is mandatory.\nCommunication & Support\nStudents facing genuine issues affecting attendance or participation must inform the academy in advance. Appropriate support may be considered only when prior communication is provided.\nAcademy Expectations\nThese policies are implemented to maintain:\nDiscipline Professionalism Commitment to learning Better academic outcomes \nNegligence towards learning responsibilities will not be encouraged or accepted.",
+              "displayName": "Xfini Academy \u2013 Student Attendance & Professional Conduct Policy\nAttendance Policy\nStudents are required to attend all online classes regularly and punctually. Continuous absence for 3 consecutive days without prior communication or approval will result in: Removal from the official student group Revocation of app/platform access Repeated irregular attendance or frequent class skipping may also lead to suspension or revocation of access. Attendance will be monitored automatically through the Zoom attendance system.\nProfessional Participation Guidelines\nStudents are expected to attend classes professionally and actively participate during sessions. Cameras should remain ON during classes unless a valid reason has been communicated in advance. Students temporarily unavailable (e.g., getting ready for work) must rejoin properly and inform faculty if necessary. By approximately 7:00 PM \u2013 7:15 PM, students are expected to be fully attentive and actively participating.\nClassroom Conduct Rules\nAttending classes while driving is strictly prohibited due to safety concerns. Attending classes from bed or in an unprofessional manner is not acceptable. Students must maintain a respectful and professional learning environment at all times. Respect towards faculty, classmates, and the programme is mandatory.\nCommunication & Support\nStudents facing genuine issues affecting attendance or participation must inform the academy in advance. Appropriate support may be considered only when prior communication is provided.\nAcademy Expectations\nThese policies are implemented to maintain:\nDiscipline Professionalism Commitment to learning Better academic outcomes \nNegligence towards learning responsibilities will not be encouraged or accepted.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Immigration Status",
+              "displayName": "Your Immigration Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "\u23e9 (DO NOT MODIFY THIS ANSWER-for official purposes only ) FORM_TIMER_UNIQUE_IDENTIFIER",
+              "displayName": "\u23e9 (DO NOT MODIFY THIS ANSWER-for official purposes only ) FORM_TIMER_UNIQUE_IDENTIFIER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created By",
+              "displayName": "Created By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
         "options": {}
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
-      "position": [-224, 112],
+      "position": [
+        208,
+        336
+      ],
       "id": "12cb8913-03a2-4865-8e97-d203127a812b",
-      "name": "Update Row True",
+      "name": "Mark Row Done in Sheet",
       "retryOnFail": true,
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -400,16 +515,19 @@
       "parameters": {
         "sendTo": "={{ $json['Email(This will be your username for the mobile app.)'] }}",
         "subject": "Account Created For Xfini Academy New Admission",
-        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Xfini Academy Admission</title>\n</head>\n\n<body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,Helvetica,sans-serif;\">\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"background-color:#f4f6f9;padding:30px 12px;\">\n<tr>\n<td align=\"center\">\n\n<table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;\">\n\n  <!-- HEADER -->\n  <tr>\n    <td align=\"center\" style=\"background:#0d6efd;padding:35px 20px;\">\n\n      <h1 style=\"margin:0;color:#ffffff;font-size:30px;line-height:1.4;\">\n        Welcome to Xfini Academy 🎉\n      </h1>\n\n      <p style=\"margin:12px 0 0;color:#dbe8ff;font-size:16px;line-height:1.6;\">\n        Your admission has been successfully completed\n      </p>\n\n    </td>\n  </tr>\n\n  <!-- BODY -->\n  <tr>\n    <td style=\"padding:35px 25px;color:#333333;\">\n\n      <p style=\"font-size:16px;margin-top:0;\">\n        Hello <strong>{{ $('HTTP Request').item.json.displayName }}</strong>,\n      </p>\n\n      <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n        Welcome to <strong>Xfini Academy</strong>! Your student account\n        has been created successfully. Please find your login credentials below.\n      </p>\n\n      <!-- LOGIN DETAILS -->\n      <h2 style=\"margin:28px 0 15px;color:#111827;font-size:20px;\">\n        Your Login Credentials\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" border=\"0\"\n        style=\"margin-top:15px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:8px;\">\n\n        <tr>\n          <td width=\"35%\" valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Username\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Password\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('HTTP Request').item.json.password }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Device\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Google Sheets Trigger').item.json['Which device are you using?'] }}\n          </td>\n        </tr>\n\n      </table>\n\n      <!-- DEVICE-SPECIFIC APP DOWNLOAD -->\n      <div style=\"margin-top:35px;padding:25px 18px;background:#f0f6ff;border:1px solid #dbeafe;border-radius:10px;text-align:center;\">\n\n        <h2 style=\"font-size:20px;color:#111827;margin:0 0 12px;\">\n          Download the Xfini Academy App\n        </h2>\n\n        <p style=\"font-size:14px;line-height:1.8;color:#4b5563;margin:0 0 22px;\">\n          Install the app on your device to get started with your learning experience.\n        </p>\n\n        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" align=\"center\">\n          <tr>\n            <td align=\"center\" bgcolor=\"#0d6efd\" style=\"border-radius:8px;\">\n\n              <a\n                href=\"{{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'https://play.google.com/store/apps/details?id=com.briffini.academy' : 'https://apps.apple.com/us/app/xfini-academy/id6749449976' }}\"\n                target=\"_blank\"\n                style=\"background-color:#0d6efd;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;display:inline-block;font-size:15px;font-weight:bold;\">\n\n                {{ $('Google Sheets Trigger').item.json['Which device are you using?'] === 'Android' ? 'Download Android App' : 'Download iPhone App' }}\n\n              </a>\n\n            </td>\n          </tr>\n        </table>\n\n        <!-- ANDROID STORE LINK -->\n        <p style=\"margin:20px 0 0;font-size:12px;line-height:1.7;color:#6b7280;word-break:break-word;\">\n          Android users:\n          <a\n            href=\"https://play.google.com/store/apps/details?id=com.briffini.academy\"\n            target=\"_blank\"\n            style=\"color:#0d6efd;text-decoration:underline;\">\n            Download from Google Play Store\n          </a>\n        </p>\n\n      </div>\n\n      <!-- LOGIN INSTRUCTIONS -->\n      <div style=\"margin-top:35px;\">\n\n        <h2 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">\n          Login Instructions\n        </h2>\n\n        <ol style=\"padding-left:22px;line-height:1.9;font-size:14px;color:#4b5563;\">\n          <li>Install the mobile application using the download button above.</li>\n          <li>Open the app and log in using your username and password provided in this email.</li>\n          <li>Change your password after your first login, if the app supports password changes.</li>\n          <li>Keep your login credentials secure and do not share them with anyone.</li>\n        </ol>\n\n      </div>\n\n      <!-- SUPPORT -->\n      <div style=\"margin-top:30px;\">\n\n        <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n          If you experience any issues while installing the application or logging in,\n          please contact the academy support team for assistance.\n        </p>\n\n        <p style=\"margin-top:25px;font-size:15px;color:#111827;line-height:1.8;\">\n          Regards,<br/>\n          <strong>Xfini Academy Team</strong>\n        </p>\n\n      </div>\n\n    </td>\n  </tr>\n\n  <!-- SOCIAL MEDIA -->\n  <tr>\n    <td align=\"center\" style=\"padding:30px 20px 25px;background:#ffffff;\">\n\n      <p style=\"margin:0 0 18px;font-size:15px;color:#374151;font-weight:bold;\">\n        Follow Us On\n      </p>\n\n      <a href=\"https://www.instagram.com/xfini_academy_\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/2111/2111463.png\"\n          alt=\"Instagram\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n      <a href=\"https://www.facebook.com/share/1J63bGURqd/\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/733/733547.png\"\n          alt=\"Facebook\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td align=\"center\"\n      style=\"background:#f3f4f6;padding:20px;font-size:12px;color:#6b7280;line-height:1.8;\">\n\n      &copy; 2026 Xfini Academy. All Rights Reserved.<br/>\n      Empowering Students Through Smart Learning.\n\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n\n</body>\n</html>",
+        "message": "=<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>Xfini Academy Admission</title>\n</head>\n\n<body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,Helvetica,sans-serif;\">\n\n<table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"background-color:#f4f6f9;padding:30px 12px;\">\n<tr>\n<td align=\"center\">\n\n<table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"\n  style=\"width:100%;max-width:600px;background:#ffffff;border-radius:12px;overflow:hidden;\">\n\n  <!-- HEADER -->\n  <tr>\n    <td align=\"center\" style=\"background:#0d6efd;padding:35px 20px;\">\n\n      <h1 style=\"margin:0;color:#ffffff;font-size:30px;line-height:1.4;\">\n        Welcome to Xfini Academy \ud83c\udf89\n      </h1>\n\n      <p style=\"margin:12px 0 0;color:#dbe8ff;font-size:16px;line-height:1.6;\">\n        Your admission has been successfully completed\n      </p>\n\n    </td>\n  </tr>\n\n  <!-- BODY -->\n  <tr>\n    <td style=\"padding:35px 25px;color:#333333;\">\n\n      <p style=\"font-size:16px;margin-top:0;\">\n        Hello <strong>{{ $('Create Student Account').item.json.displayName }}</strong>,\n      </p>\n\n      <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n        Welcome to <strong>Xfini Academy</strong>! Your student account\n        has been created successfully. Please find your login credentials below.\n      </p>\n\n      <!-- LOGIN DETAILS -->\n      <h2 style=\"margin:28px 0 15px;color:#111827;font-size:20px;\">\n        Your Login Credentials\n      </h2>\n\n      <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" border=\"0\"\n        style=\"margin-top:15px;border:1px solid #e5e7eb;background:#f9fafb;border-radius:8px;\">\n\n        <tr>\n          <td width=\"35%\" valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Username\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Add Row Number').item.json['Email(This will be your username for the mobile app.)'] }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Password\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Create Student Account').item.json.password }}\n          </td>\n        </tr>\n\n        <tr>\n          <td valign=\"top\"\n            style=\"font-weight:bold;color:#111827;font-size:14px;\">\n            Device\n          </td>\n          <td style=\"color:#374151;font-size:14px;word-break:break-word;\">\n            {{ $('Add Row Number').item.json['Which device are you using?'] }}\n          </td>\n        </tr>\n\n      </table>\n\n      <!-- DEVICE-SPECIFIC APP DOWNLOAD -->\n      <div style=\"margin-top:35px;padding:25px 18px;background:#f0f6ff;border:1px solid #dbeafe;border-radius:10px;text-align:center;\">\n\n        <h2 style=\"font-size:20px;color:#111827;margin:0 0 12px;\">\n          Download the Xfini Academy App\n        </h2>\n\n        <p style=\"font-size:14px;line-height:1.8;color:#4b5563;margin:0 0 22px;\">\n          Install the app on your device to get started with your learning experience.\n        </p>\n\n        <table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" align=\"center\">\n          <tr>\n            <td align=\"center\" bgcolor=\"#0d6efd\" style=\"border-radius:8px;\">\n\n              <a\n                href=\"{{ $('Add Row Number').item.json['Which device are you using?'] === 'Android' ? 'https://play.google.com/store/apps/details?id=com.briffini.academy' : 'https://apps.apple.com/us/app/xfini-academy/id6749449976' }}\"\n                target=\"_blank\"\n                style=\"background-color:#0d6efd;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;display:inline-block;font-size:15px;font-weight:bold;\">\n\n                {{ $('Add Row Number').item.json['Which device are you using?'] === 'Android' ? 'Download Android App' : 'Download iPhone App' }}\n\n              </a>\n\n            </td>\n          </tr>\n        </table>\n\n        <!-- ANDROID STORE LINK -->\n        <p style=\"margin:20px 0 0;font-size:12px;line-height:1.7;color:#6b7280;word-break:break-word;\">\n          Android users:\n          <a\n            href=\"https://play.google.com/store/apps/details?id=com.briffini.academy\"\n            target=\"_blank\"\n            style=\"color:#0d6efd;text-decoration:underline;\">\n            Download from Google Play Store\n          </a>\n        </p>\n\n      </div>\n\n      <!-- LOGIN INSTRUCTIONS -->\n      <div style=\"margin-top:35px;\">\n\n        <h2 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">\n          Login Instructions\n        </h2>\n\n        <ol style=\"padding-left:22px;line-height:1.9;font-size:14px;color:#4b5563;\">\n          <li>Install the mobile application using the download button above.</li>\n          <li>Open the app and log in using your username and password provided in this email.</li>\n          <li>Change your password after your first login, if the app supports password changes.</li>\n          <li>Keep your login credentials secure and do not share them with anyone.</li>\n        </ol>\n\n      </div>\n\n      <!-- SUPPORT -->\n      <div style=\"margin-top:30px;\">\n\n        <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n          If you experience any issues while installing the application or logging in,\n          please contact the academy support team for assistance.\n        </p>\n\n        <p style=\"margin-top:25px;font-size:15px;color:#111827;line-height:1.8;\">\n          Regards,<br/>\n          <strong>Xfini Academy Team</strong>\n        </p>\n\n      </div>\n\n    </td>\n  </tr>\n\n  <!-- SOCIAL MEDIA -->\n  <tr>\n    <td align=\"center\" style=\"padding:30px 20px 25px;background:#ffffff;\">\n\n      <p style=\"margin:0 0 18px;font-size:15px;color:#374151;font-weight:bold;\">\n        Follow Us On\n      </p>\n\n      <a href=\"https://www.instagram.com/xfini_academy_\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/2111/2111463.png\"\n          alt=\"Instagram\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n      <a href=\"https://www.facebook.com/share/1J63bGURqd/\"\n        target=\"_blank\"\n        style=\"margin:0 10px;text-decoration:none;display:inline-block;\">\n        <img\n          src=\"https://cdn-icons-png.flaticon.com/512/733/733547.png\"\n          alt=\"Facebook\"\n          width=\"36\"\n          height=\"36\"\n          style=\"vertical-align:middle;border:0;\"/>\n      </a>\n\n    </td>\n  </tr>\n\n  <!-- FOOTER -->\n  <tr>\n    <td align=\"center\"\n      style=\"background:#f3f4f6;padding:20px;font-size:12px;color:#6b7280;line-height:1.8;\">\n\n      &copy; 2026 Xfini Academy. All Rights Reserved.<br/>\n      Empowering Students Through Smart Learning.\n\n    </td>\n  </tr>\n\n</table>\n\n</td>\n</tr>\n</table>\n\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [0, 208],
+      "position": [
+        432,
+        528
+      ],
       "id": "839c7645-cde4-44c5-9c66-acac2b15c9b2",
-      "name": "Send an Email To Team Stating registration Success",
+      "name": "Send Welcome Email to Student",
       "webhookId": "86a1ae86-d3ba-4b11-9329-1855b3479cae",
       "credentials": {
         "gmailOAuth2": {
@@ -422,16 +540,19 @@
       "parameters": {
         "sendTo": "mahesh.m.chandran+xfini@gmail.com, abrahul02+xfini@gmail.com",
         "subject": "Xfini Academy - User Creation Failed",
-        "message": "=<!DOCTYPE html>\n    <html lang=\"en\">\n    <head>\n      <meta charset=\"UTF-8\" />\n      <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n      <title>User Creation Failed</title>\n    </head>\n    <body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,sans-serif;\">\n      <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f9;padding:30px 0;\">\n        <tr>\n          <td align=\"center\">\n            <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);\">\n              <!-- HEADER -->\n              <tr>\n                <td align=\"center\" style=\"background:#dc3545;padding:35px 20px;\">\n                  <h1 style=\"margin:0;color:#ffffff;font-size:28px;font-weight:bold;\">User Creation Failed ❌</h1>\n                  <p style=\"margin:12px 0 0;color:#ffe5e5;font-size:16px;line-height:1.6;\">A new student registration could not be completed</p>\n                </td>\n              </tr>\n    \n              <!-- BODY -->\n              <tr>\n                <td style=\"padding:40px 35px;color:#333333;\">\n                  <p style=\"font-size:16px;margin-top:0;\">Hello Team,</p>\n                  <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n                    The system failed to create a new user account for <strong>Xfini Academy</strong>. Please review the registration details below.\n                  </p>\n    \n                  <!-- STUDENT DETAILS -->\n                  <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"margin-top:25px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;\">\n                    <tr>\n                      <td width=\"35%\" style=\"font-weight:bold;color:#111827;\">Student Name</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['First Name'] }} {{ $('Google Sheets Trigger').item.json['Last Name'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Email</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Email(This will be your username for the mobile app.)'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Phone</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Phone Number(with country code )'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Device</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Which device are you using?'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Plan</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Your Subscription period'] }}</td>\n                    </tr>\n                    <tr>\n                      <td style=\"font-weight:bold;color:#111827;\">Timestamp</td>\n                      <td style=\"color:#374151;\">{{ $('Google Sheets Trigger').item.json['Timestamp'] }}</td>\n                    </tr>\n                  </table>\n    \n                  <!-- ERROR DETAILS -->\n                  <div style=\"margin-top:35px;\">\n                    <h3 style=\"margin-bottom:12px;color:#991b1b;font-size:20px;\">Error Details</h3>\n                    <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\" style=\"background:#fff5f5;border:1px solid #fecaca;border-radius:10px;\">\n                      <tr>\n                        <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Error Code</td>\n                        <td style=\"color:#dc2626;word-break:break-word;\">\n                          {{ $('HTTP Request').item.json.code || 'UNKNOWN_ERROR' }}\n                        </td>\n                      </tr>\n                      <tr>\n                        <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Message</td>\n                        <td style=\"color:#dc2626;line-height:1.7;word-break:break-word;\">\n                          {{ $('HTTP Request').item.json.error || 'Unknown error' }}\n                        </td>\n                      </tr>\n                    </table>\n                  </div>\n\n                  <!-- SUGGESTED CHECKS -->\n                  <div style=\"margin-top:35px;\">\n                    <h3 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">Suggested Checks</h3>\n                    <ul style=\"padding-left:20px;line-height:1.9;font-size:15px;color:#4b5563;\">\n                      <li>Verify whether the email already exists in Firebase Authentication</li>\n                      <li>Check Firebase Admin SDK/service account configuration</li>\n                      <li>Validate email format and required fields</li>\n                      <li>Check backend API availability and logs</li>\n                      <li>Review authentication quotas or restrictions</li>\n                    </ul>\n                  </div>\n\n                  <!-- FOOTER TEXT -->\n                  <div style=\"margin-top:40px;\">\n                    <p style=\"font-size:15px;color:#111827;line-height:1.8;\">\n                      Regards,<br>\n                      <strong>Xfini Academy Automation System</strong>\n                    </p>\n                  </div>\n                </td>\n              </tr>\n\n              <!-- FOOTER -->\n              <tr>\n                <td align=\"center\" style=\"background:#f3f4f6;padding:20px;font-size:13px;color:#6b7280;line-height:1.8;\">\n                  © 2026 Xfini Academy Internal Notification System\n                </td>\n              </tr>\n            </table>\n          </td>\n        </tr>\n      </table>\n    </body>\n    </html>",
+        "message": "=\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\"/>\n  <title>User Creation Failed</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#f4f6f9;font-family:Arial,sans-serif;\">\n  <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"background-color:#f4f6f9;padding:30px 0;\">\n    <tr>\n      <td align=\"center\">\n        <table width=\"600\" cellpadding=\"0\" cellspacing=\"0\" style=\"background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.08);\">\n\n          <!-- HEADER -->\n          <tr>\n            <td align=\"center\" style=\"background:#dc3545;padding:35px 20px;\">\n              <h1 style=\"margin:0;color:#ffffff;font-size:28px;font-weight:bold;\">User Creation Failed \u274c</h1>\n              <p style=\"margin:12px 0 0;color:#ffe5e5;font-size:16px;line-height:1.6;\">\n                A new student registration could not be completed\n              </p>\n            </td>\n          </tr>\n\n          <!-- BODY -->\n          <tr>\n            <td style=\"padding:40px 35px;color:#333333;\">\n              <p style=\"font-size:16px;margin-top:0;\">Hello Team,</p>\n\n              <p style=\"font-size:15px;line-height:1.8;color:#4b5563;\">\n                The system failed to create a new user account for\n                <strong>Xfini Academy</strong>. Please review the registration details below.\n              </p>\n\n              <!-- STUDENT DETAILS -->\n              <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\"\n                style=\"margin-top:25px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;\">\n\n                <tr>\n                  <td width=\"35%\" style=\"font-weight:bold;color:#111827;\">Student Name</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['First Name'] }}\n                    {{ $('Add Row Number').item.json['Last Name'] }}\n                  </td>\n                </tr>\n\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Email</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['Email(This will be your username for the mobile app.)'] }}\n                  </td>\n                </tr>\n\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Phone</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['Phone Number(with country code )'] }}\n                  </td>\n                </tr>\n\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Device</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['Which device are you using?'] }}\n                  </td>\n                </tr>\n\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Plan</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['Your Subscription period'] }}\n                  </td>\n                </tr>\n\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Timestamp</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Add Row Number').item.json['Timestamp'] }}\n                  </td>\n                </tr>\n\n                <!-- CREATED BY -->\n                <tr>\n                  <td style=\"font-weight:bold;color:#111827;\">Created By</td>\n                  <td style=\"color:#374151;\">\n                    {{ $('Create Student Account').item.json.createdBy || 'Not available' }}\n                  </td>\n                </tr>\n\n              </table>\n\n              <!-- ERROR DETAILS -->\n              <div style=\"margin-top:35px;\">\n                <h3 style=\"margin-bottom:12px;color:#991b1b;font-size:20px;\">\n                  Error Details\n                </h3>\n\n                <table width=\"100%\" cellpadding=\"12\" cellspacing=\"0\"\n                  style=\"background:#fff5f5;border:1px solid #fecaca;border-radius:10px;\">\n\n                  <tr>\n                    <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Error Code</td>\n                    <td style=\"color:#dc2626;word-break:break-word;\">\n                      {{ $('Create Student Account').item.json.code || 'UNKNOWN_ERROR' }}\n                    </td>\n                  </tr>\n\n                  <tr>\n                    <td width=\"30%\" style=\"font-weight:bold;color:#991b1b;\">Message</td>\n                    <td style=\"color:#dc2626;line-height:1.7;word-break:break-word;\">\n                      {{ $('Create Student Account').item.json.error || 'Unknown error' }}\n                    </td>\n                  </tr>\n\n                </table>\n              </div>\n\n              <!-- SUGGESTED CHECKS -->\n              <div style=\"margin-top:35px;\">\n                <h3 style=\"margin-bottom:12px;color:#111827;font-size:20px;\">\n                  Suggested Checks\n                </h3>\n\n                <ul style=\"padding-left:20px;line-height:1.9;font-size:15px;color:#4b5563;\">\n                  <li>Verify whether the email already exists in Firebase Authentication</li>\n                  <li>Check Firebase Admin SDK/service account configuration</li>\n                  <li>Validate email format and required fields</li>\n                  <li>Check backend API availability and logs</li>\n                  <li>Review authentication quotas or restrictions</li>\n                </ul>\n              </div>\n\n              <!-- FOOTER TEXT -->\n              <div style=\"margin-top:40px;\">\n                <p style=\"font-size:15px;color:#111827;line-height:1.8;\">\n                  Regards,<br>\n                  <strong>Xfini Academy Automation System</strong>\n                </p>\n              </div>\n\n            </td>\n          </tr>\n\n          <!-- FOOTER -->\n          <tr>\n            <td align=\"center\"\n              style=\"background:#f3f4f6;padding:20px;font-size:13px;color:#6b7280;line-height:1.8;\">\n              \u00a9 2026 Xfini Academy Internal Notification System\n            </td>\n          </tr>\n\n        </table>\n      </td>\n    </tr>\n  </table>\n</body>\n</html>",
         "options": {
           "appendAttribution": false
         }
       },
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
-      "position": [0, 688],
+      "position": [
+        432,
+        960
+      ],
       "id": "3b31fcc4-49f0-4efb-94e8-40b78183303e",
-      "name": "Send an Email To Team Stating registration Failed",
+      "name": "Send Failure Email to Team",
       "webhookId": "d4e50537-1bc1-4ee2-b69a-4d6f97ed75f1",
       "credentials": {
         "gmailOAuth2": {
@@ -441,11 +562,6 @@
       }
     },
     {
-      "id": "5b81d42e-f17e-4301-b66d-e55141ba952b",
-      "name": "Add Row Number",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.5,
-      "position": [-1456, 400],
       "parameters": {
         "assignments": {
           "assignments": [
@@ -453,147 +569,556 @@
               "id": "row-number-field",
               "name": "row_number",
               "type": "number",
-              "value": "={{ $itemIndex + 2 }}"
+              "value": "={{ $json.row_number || ($itemIndex + 2) }}"
             }
           ]
         },
-        "include": "all",
         "includeOtherFields": true,
-        "mode": "manual",
         "options": {}
+      },
+      "id": "5b81d42e-f17e-4301-b66d-e55141ba952b",
+      "name": "Add Row Number",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -1360,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xfini-auto-account-creation",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "ce511fdb-7ee1-43e5-8c90-0d15b9f4d1ee",
+      "name": "External Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        -1808,
+        48
+      ],
+      "webhookId": "5e977864-cb20-4d8f-a3dd-75232398cb6f"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "cachedResultName": "   Briffini Academy New Admission (Responses)",
+          "mode": "list",
+          "value": "14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ"
+        },
+        "sheetName": {
+          "__rl": true,
+          "cachedResultName": "Form responses 1",
+          "mode": "list",
+          "value": 1767212848
+        },
+        "options": {}
+      },
+      "id": "e07bb1cd-bbb3-4874-998d-b8ea0445cf38",
+      "name": "Fetch Sheet Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -1584,
+        48
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RC4DOPgXj3g52wmR",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $('Add Row Number').all();\nconst processed = $input.all();\nconst created = processed.filter(i => (i.json.result?.text || i.json.text || '').includes('User Created Successfully')).length;\nconst failed = processed.filter(i => (i.json.result?.text || i.json.text || '').includes('User Creation Failed')).length;\nconst skipped = Math.max(0, all.length - processed.length);\nconst totalDone = all.filter(i => i.json.Status === 'Done').length + created;\nconst totalFailed = all.filter(i => i.json.Status === 'Failed').length + failed;\n\nreturn [{\n  json: {\n    source: $('External Trigger').isExecuted ? 'external_webhook' : 'google_sheets_trigger',\n    totalRows: all.length,\n    processed: processed.length,\n    created,\n    failed,\n    skipped,\n    totalDone,\n    totalFailed,\n    message: `Processed ${processed.length} pending row(s): ${created} created, ${failed} failed, ${skipped} skipped.`\n  }\n}];"
+      },
+      "id": "077b27ec-6bdf-4de2-81cf-20a15f416b70",
+      "name": "Summarize Execution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const all = $('Add Row Number').all();\nconst pending = all.filter(i => i.json.Status !== 'Done' && i.json.Status !== 'Failed');\nif (pending.length > 0) {\n  return [];\n}\n\nconst totalDone = all.filter(i => i.json.Status === 'Done').length;\nconst totalFailed = all.filter(i => i.json.Status === 'Failed').length;\n\nreturn [{\n  json: {\n    source: $('External Trigger').isExecuted ? 'external_webhook' : 'google_sheets_trigger',\n    totalRows: all.length,\n    processed: 0,\n    created: 0,\n    failed: 0,\n    skipped: all.length,\n    totalDone,\n    totalFailed,\n    message: `No pending rows to process (${all.length} total, all already Done or Failed).`\n  }\n}];"
+      },
+      "id": "bc910b7e-d102-42b0-8c74-cf7ac1ef9f7e",
+      "name": "Check If No Pending",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -688,
+        -48
+      ],
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "is-webhook-trigger",
+              "leftValue": "={{ $('External Trigger').isExecuted }}",
+              "operator": {
+                "operation": "true",
+                "singleValue": true,
+                "type": "boolean"
+              },
+              "rightValue": ""
+            }
+          ],
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          }
+        },
+        "options": {}
+      },
+      "id": "d7986f20-066d-499d-9c5e-ce433cfd1e91",
+      "name": "Triggered by Webhook?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -464,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "09bd95d7-b124-4844-af2f-5e32400eb130",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -240,
+        144
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'upstream_error', message: $json.error?.message || $json.message || 'Failed to read Google Sheet' } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "73c8d8f4-4454-4321-8f4b-f39bb29c79cc",
+      "name": "Respond with Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        -1360,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "Account Creation Eval Dataset",
+          "mode": "id",
+          "value": "Gv9Hwq9I29wZ59Fz"
+        }
+      },
+      "id": "e57c6b2b-415c-4167-9739-e416ff2471d4",
+      "name": "When fetching a dataset row",
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        -1808,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eval-fn",
+              "name": "First Name",
+              "type": "string",
+              "value": "={{ $json.firstName }}"
+            },
+            {
+              "id": "eval-ln",
+              "name": "Last Name",
+              "type": "string",
+              "value": "={{ $json.lastName }}"
+            },
+            {
+              "id": "eval-em",
+              "name": "Email(This will be your username for the mobile app.)",
+              "type": "string",
+              "value": "={{ $json.email }}"
+            },
+            {
+              "id": "eval-sp",
+              "name": "Your Subscription period",
+              "type": "string",
+              "value": "={{ $json.subscriptionPeriod }}"
+            },
+            {
+              "id": "eval-st",
+              "name": "Status",
+              "type": "string",
+              "value": "={{ $json.status }}"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0e81e2c0-6893-470d-b238-43d581ad5a37",
+      "name": "Normalize Eval Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "checkIfEvaluating"
+      },
+      "id": "3f681af3-d0f1-42a9-a12b-07d719e2f828",
+      "name": "Is Evaluating?",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        -464,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "cachedResultName": "Account Creation Eval Dataset",
+          "mode": "id",
+          "value": "Gv9Hwq9I29wZ59Fz"
+        },
+        "outputs": {
+          "values": [
+            {
+              "outputName": "planmonths",
+              "outputValue": "={{ $json.planmonths }}"
+            }
+          ]
+        }
+      },
+      "id": "fdf4dcb5-e309-460a-bb72-789f860e9e50",
+      "name": "Set Eval Outputs",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        -240,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "customMetrics",
+        "metrics": {
+          "assignments": [
+            {
+              "id": "eval-plan-match",
+              "name": "planMatched",
+              "type": "number",
+              "value": "={{ $('Map Subscription Plan').item.json.planmonths === $('Normalize Eval Row').item.json.expectedPlan ? 1 : 0 }}"
+            }
+          ]
+        }
+      },
+      "id": "60ac4d84-2b9f-4647-88d9-f0f7631eeeb6",
+      "name": "Set Eval Metrics",
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        -16,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ",
+          "mode": "list",
+          "cachedResultName": "   Briffini Academy New Admission (Responses)",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1767212848,
+          "mode": "list",
+          "cachedResultName": "Form responses 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/14ZmBBUGbytPeI-hqIaffZ71eUvj9Bdzzf8bkNfBKbZQ/edit#gid=1767212848"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email(This will be your username for the mobile app.)": "={{ $json.email }}",
+            "Status": "Failed",
+            "row_number": "={{ $('Add Row Number').item.json.row_number }}",
+            "Created By": "={{ String($('Create Student Account').item.json.createdBy || '').trim().toLowerCase() === 'api' ? 'xfini-bot' : 'mahesh' }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "First Name",
+              "displayName": "First Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last Name",
+              "displayName": "Last Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email(This will be your username for the mobile app.)",
+              "displayName": "Email(This will be your username for the mobile app.)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone Number(with country code)",
+              "displayName": "Phone Number(with country code)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Join Date in Xfini Academy",
+              "displayName": "Your Join Date in Xfini Academy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Practical Exam Date",
+              "displayName": "Your Practical Exam Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Subscription period",
+              "displayName": "Your Subscription period",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Which device are you using?",
+              "displayName": "Which device are you using?",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Agency Name",
+              "displayName": "Your Agency Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Prospect Employer Name (if not, Give None)",
+              "displayName": "Your Prospect Employer Name (if not, Give None)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "                      Terms And Conditions\nWelcome to Xfini Academy for Nurses. By accessing this platform and engaging with any of its educational content, you acknowledge and agree to the following legally binding terms. All material provided within this platform\u2014including but not limited to videos, audio recordings, presentation slides, written documents, illustrations, and any supporting digital or printed media\u2014is the exclusive intellectual property of Xfini Academy for Nurses and its contributors. These materials are protected under national and international copyright legislation, including the Copyright and Related Rights Act, 2000 of Ireland and The Copyright Act, 1957 (as amended) of India.\n\nThis educational content is provided strictly for personal learning and professional development. Any attempt to download, copy, reproduce, screen-record, distribute, transmit, alter, adapt, translate, publicly display, or upload any part of the content to third-party platforms or social networks constitutes an infringement of copyright law. Sharing materials in any form, including via email, messaging services, cloud storage, or learning forums, without explicit, prior written consent from Xfini Academy for Nurses is strictly prohibited.\n\nSuch unauthorised actions are considered serious offences and may result in immediate revocation of access to all resources and services offered by Xfini Academy for Nurses. Furthermore, violators may face civil and criminal liability. Under Section 140 to 146 of the Irish Copyright and Related Rights Act, 2000, and Sections 63 to 70 of the Indian Copyright Act, 1957, copyright infringement may lead to legal proceedings, substantial financial penalties, and, in certain cases, imprisonment.\n\nAccess to the online classes and the application will be available only until your exam date. After that, all access will be cancelled immediately, regardless of whether you have taken a 16-day, 1-month, or 2-month course.Refunds will be processed only upon submission of valid supporting documents, and the refundable amount will be calculated after deducting the fees for the classes already attended and any applicable administrative charges.\n\nBy proceeding to access and use this platform, you confirm your understanding of and commitment to upholding these copyright conditions. You agree to respect the creative and intellectual efforts that underpin the development of these educational resources. If you are uncertain about any aspect of acceptable usage or if you wish to obtain permission for specific purposes, we urge you to contact  Xfini Academy for Nurses directly.\n\nCourse Continuity Policy\nOnce a student is enrolled in the course offered by Xfini Academy for Nurses, the course must be attended continuously without interruption. Freezing, pausing, postponing the course during the enrolled period is strictly not permitted under any circumstances, unless it is a medical emergency.\nStudents are expected to attend and complete the course within the allocated duration provided at the time of enrollment. Failure to continue the course regularly will not entitle the student to an extension, rescheduling, or additional access period. By enrolling in the programme, the student acknowledges and agrees to comply with this continuous learning policy.\n\nWe thank you for your cooperation in safeguarding the integrity of our educational assets and for contributing to a culture of respect, responsibility, and legal compliance.",
+              "displayName": "                      Terms And Conditions\nWelcome to Xfini Academy for Nurses. By accessing this platform and engaging with any of its educational content, you acknowledge and agree to the following legally binding terms. All material provided within this platform\u2014including but not limited to videos, audio recordings, presentation slides, written documents, illustrations, and any supporting digital or printed media\u2014is the exclusive intellectual property of Xfini Academy for Nurses and its contributors. These materials are protected under national and international copyright legislation, including the Copyright and Related Rights Act, 2000 of Ireland and The Copyright Act, 1957 (as amended) of India.\n\nThis educational content is provided strictly for personal learning and professional development. Any attempt to download, copy, reproduce, screen-record, distribute, transmit, alter, adapt, translate, publicly display, or upload any part of the content to third-party platforms or social networks constitutes an infringement of copyright law. Sharing materials in any form, including via email, messaging services, cloud storage, or learning forums, without explicit, prior written consent from Xfini Academy for Nurses is strictly prohibited.\n\nSuch unauthorised actions are considered serious offences and may result in immediate revocation of access to all resources and services offered by Xfini Academy for Nurses. Furthermore, violators may face civil and criminal liability. Under Section 140 to 146 of the Irish Copyright and Related Rights Act, 2000, and Sections 63 to 70 of the Indian Copyright Act, 1957, copyright infringement may lead to legal proceedings, substantial financial penalties, and, in certain cases, imprisonment.\n\nAccess to the online classes and the application will be available only until your exam date. After that, all access will be cancelled immediately, regardless of whether you have taken a 16-day, 1-month, or 2-month course.Refunds will be processed only upon submission of valid supporting documents, and the refundable amount will be calculated after deducting the fees for the classes already attended and any applicable administrative charges.\n\nBy proceeding to access and use this platform, you confirm your understanding of and commitment to upholding these copyright conditions. You agree to respect the creative and intellectual efforts that underpin the development of these educational resources. If you are uncertain about any aspect of acceptable usage or if you wish to obtain permission for specific purposes, we urge you to contact  Xfini Academy for Nurses directly.\n\nCourse Continuity Policy\nOnce a student is enrolled in the course offered by Xfini Academy for Nurses, the course must be attended continuously without interruption. Freezing, pausing, postponing the course during the enrolled period is strictly not permitted under any circumstances, unless it is a medical emergency.\nStudents are expected to attend and complete the course within the allocated duration provided at the time of enrollment. Failure to continue the course regularly will not entitle the student to an extension, rescheduling, or additional access period. By enrolling in the programme, the student acknowledges and agrees to comply with this continuous learning policy.\n\nWe thank you for your cooperation in safeguarding the integrity of our educational assets and for contributing to a culture of respect, responsibility, and legal compliance.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Recruiter\u2019s Name(if not, give None)",
+              "displayName": "Your Recruiter\u2019s Name(if not, give None)",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Xfini Academy \u2013 Student Attendance & Professional Conduct Policy\nAttendance Policy\nStudents are required to attend all online classes regularly and punctually. Continuous absence for 3 consecutive days without prior communication or approval will result in: Removal from the official student group Revocation of app/platform access Repeated irregular attendance or frequent class skipping may also lead to suspension or revocation of access. Attendance will be monitored automatically through the Zoom attendance system.\nProfessional Participation Guidelines\nStudents are expected to attend classes professionally and actively participate during sessions. Cameras should remain ON during classes unless a valid reason has been communicated in advance. Students temporarily unavailable (e.g., getting ready for work) must rejoin properly and inform faculty if necessary. By approximately 7:00 PM \u2013 7:15 PM, students are expected to be fully attentive and actively participating.\nClassroom Conduct Rules\nAttending classes while driving is strictly prohibited due to safety concerns. Attending classes from bed or in an unprofessional manner is not acceptable. Students must maintain a respectful and professional learning environment at all times. Respect towards faculty, classmates, and the programme is mandatory.\nCommunication & Support\nStudents facing genuine issues affecting attendance or participation must inform the academy in advance. Appropriate support may be considered only when prior communication is provided.\nAcademy Expectations\nThese policies are implemented to maintain:\nDiscipline Professionalism Commitment to learning Better academic outcomes \nNegligence towards learning responsibilities will not be encouraged or accepted.",
+              "displayName": "Xfini Academy \u2013 Student Attendance & Professional Conduct Policy\nAttendance Policy\nStudents are required to attend all online classes regularly and punctually. Continuous absence for 3 consecutive days without prior communication or approval will result in: Removal from the official student group Revocation of app/platform access Repeated irregular attendance or frequent class skipping may also lead to suspension or revocation of access. Attendance will be monitored automatically through the Zoom attendance system.\nProfessional Participation Guidelines\nStudents are expected to attend classes professionally and actively participate during sessions. Cameras should remain ON during classes unless a valid reason has been communicated in advance. Students temporarily unavailable (e.g., getting ready for work) must rejoin properly and inform faculty if necessary. By approximately 7:00 PM \u2013 7:15 PM, students are expected to be fully attentive and actively participating.\nClassroom Conduct Rules\nAttending classes while driving is strictly prohibited due to safety concerns. Attending classes from bed or in an unprofessional manner is not acceptable. Students must maintain a respectful and professional learning environment at all times. Respect towards faculty, classmates, and the programme is mandatory.\nCommunication & Support\nStudents facing genuine issues affecting attendance or participation must inform the academy in advance. Appropriate support may be considered only when prior communication is provided.\nAcademy Expectations\nThese policies are implemented to maintain:\nDiscipline Professionalism Commitment to learning Better academic outcomes \nNegligence towards learning responsibilities will not be encouraged or accepted.",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Your Immigration Status",
+              "displayName": "Your Immigration Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "\u23e9 (DO NOT MODIFY THIS ANSWER-for official purposes only ) FORM_TIMER_UNIQUE_IDENTIFIER",
+              "displayName": "\u23e9 (DO NOT MODIFY THIS ANSWER-for official purposes only ) FORM_TIMER_UNIQUE_IDENTIFIER",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Created By",
+              "displayName": "Created By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        208,
+        720
+      ],
+      "id": "f22ac96d-74d5-4519-9777-a1fcc153a301",
+      "name": "Mark Row Failed in Sheet",
+      "retryOnFail": true,
+      "alwaysOutputData": false,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "RC4DOPgXj3g52wmR",
+          "name": "Google Sheets account"
+        }
       }
     }
   ],
   "pinData": {},
   "connections": {
-    "HTTP Request": {
-      "main": [
-        [
-          {
-            "node": "Check if POST Failed Or Not",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Check if User Is Already Created Or Not": {
       "main": [
-        [],
         [
           {
-            "node": "Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Check if POST Failed Or Not": {
-      "main": [
-        [
-          {
-            "node": "Update Row True",
+            "node": "Check If No Pending",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update Row in Sheet1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Update Row in Sheet1": {
-      "main": [
-        [
-          {
-            "node": "Send a text message",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Send a message",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Send an Email To Team Stating registration Failed",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Send a text message": {
-      "main": [
-        [
-          {
-            "node": "Loop Over Items",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Loop Over Items": {
-      "main": [
-        [],
-        [
-          {
-            "node": "Code in JavaScript",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code in JavaScript": {
-      "main": [
-        [
-          {
-            "node": "HTTP Request",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Update Row True": {
-      "main": [
-        [
-          {
-            "node": "Send a message",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Send a text message",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Send an Email To Team Stating registration Success",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Send an Email To Team Stating registration Success": {
-      "main": [[]]
-    },
-    "Send an Email To Team Stating registration Failed": {
-      "main": [[]]
-    },
-    "Google Sheets Trigger": {
-      "main": [
-        [
-          {
-            "node": "Add Row Number",
+            "node": "Loop Pending Students",
             "type": "main",
             "index": 0
           }
@@ -605,6 +1130,251 @@
         [
           {
             "node": "Check if User Is Already Created Or Not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "External Trigger": {
+      "main": [
+        [
+          {
+            "node": "Fetch Sheet Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Sheet Rows": {
+      "main": [
+        [
+          {
+            "node": "Add Row Number",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond with Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summarize Execution": {
+      "main": [
+        [
+          {
+            "node": "Triggered by Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check If No Pending": {
+      "main": [
+        [
+          {
+            "node": "Triggered by Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Triggered by Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When fetching a dataset row": {
+      "main": [
+        [
+          {
+            "node": "Normalize Eval Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Eval Row": {
+      "main": [
+        [
+          {
+            "node": "Add Row Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Evaluating?": {
+      "main": [
+        [
+          {
+            "node": "Set Eval Outputs",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Create Student Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Eval Outputs": {
+      "main": [
+        [
+          {
+            "node": "Set Eval Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Student Account": {
+      "main": [
+        [
+          {
+            "node": "Is Account Created?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Map Subscription Plan": {
+      "main": [
+        [
+          {
+            "node": "Is Evaluating?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Telegram Status": {
+      "main": [
+        [
+          {
+            "node": "Loop Pending Students",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark Row Done in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Discord Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Telegram Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Welcome Email to Student",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Account Created?": {
+      "main": [
+        [
+          {
+            "node": "Mark Row Done in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark Row Failed in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Pending Students": {
+      "main": [
+        [
+          {
+            "node": "Summarize Execution",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Map Subscription Plan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On New Sheet Row": {
+      "main": [
+        [
+          {
+            "node": "Add Row Number",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Welcome Email to Student": {
+      "main": [
+        []
+      ]
+    },
+    "Send Failure Email to Team": {
+      "main": [
+        []
+      ]
+    },
+    "Mark Row Failed in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Send Telegram Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Discord Status",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Failure Email to Team",
             "type": "main",
             "index": 0
           }
@@ -622,7 +1392,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "saveExecutionProgress": true
   },
-  "versionId": "e0b90598-d31e-4480-a824-dc148e6d2ca5",
+  "versionId": "35c3c556-e274-4566-b9a3-f68c75cb5881",
   "meta": {
     "templateCredsSetupCompleted": true,
     "aiBuilderAssisted": true,
