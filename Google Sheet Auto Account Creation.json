@@ -884,7 +884,7 @@
             "Email(This will be your username for the mobile app.)": "={{ $json.email }}",
             "Status": "Failed",
             "row_number": "={{ $('Add Row Number').item.json.row_number }}",
-            "Created By": "={{ String($('Create Student Account').item.json.createdBy || '').trim().toLowerCase() === 'api' ? 'xfini-bot' : 'mahesh' }}"
+            "Created By": "={{ (() => { const res = $('Create Student Account').item.json; const by = String(res.createdBy || '').trim().toLowerCase(); if (by === 'api') return 'xfini-bot'; if (res.code === 'auth/email-already-exists' || String(res.error || '').toLowerCase().includes('already exists') || by) return 'mahesh'; return 'error'; })() }}"
           },
           "matchingColumns": [
             "row_number"
@@ -1392,7 +1392,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "saveExecutionProgress": true
   },
-  "versionId": "de1c63fe-33d5-4415-8954-bbfd346aebd5",
+  "versionId": "e78c634f-ca3e-4219-b670-6b21b54c7844",
   "meta": {
     "templateCredsSetupCompleted": true,
     "aiBuilderAssisted": true,
