@@ -6,7 +6,9 @@
         "pollTimes": {
           "item": [
             {
-              "mode": "everyMinute"
+              "mode": "everyX",
+              "unit": "minutes",
+              "value": 5
             }
           ]
         },
@@ -1392,7 +1394,7 @@
     "callerPolicy": "workflowsFromSameOwner",
     "saveExecutionProgress": true
   },
-  "versionId": "e78c634f-ca3e-4219-b670-6b21b54c7844",
+  "versionId": "687be054-f1bf-4a6c-8d88-051b18e08733",
   "meta": {
     "templateCredsSetupCompleted": true,
     "aiBuilderAssisted": true,
